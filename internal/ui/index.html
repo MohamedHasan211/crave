@@ -585,7 +585,6 @@ function renderMenu(){
   var inGame=!!(S&&S.mode), h='<h1 style="font-size:30px">Menu</h1><div class="mlist">';
   if(inGame)h+=mrow('Back to the night','Return to where you were','closeMenu()');
   h+=mrow('Your cards','Write, edit, keep one private or share it','goCards()');
-  h+=mrow('The library','What the game may use','goCat()');
   if(inGame)h+=mrow('Room','The code, and who is connected','goRoom()');
   h+=mrow('Photos','Yours, encrypted on this device','goPhotos()');
   h+=mrow('How it works','Five lines','goHow()');
@@ -718,7 +717,7 @@ function setWho(w,btn){EDITOR=w;var p=el('sg-w');Array.prototype.forEach.call(p.
 function delCard(id){act({kind:'delcard',id:id,as:isLocal()?EDITOR:''}).then(function(){toast('Deleted')})}
 
 // ---- محرر الكارت ----
-var DRAFT={id:'',type:'q',level:0,text:'',choices:['',''],voice:'',chapter:0,tone:'',shared:false,kink:'',tags:[]};
+var DRAFT={id:'',type:'q',level:0,text:'',choices:['',''],voice:'',chapter:0,tone:'',shared:true,kink:'',tags:[]};
 var CHAPS=[['0','تمهيد','في أول الليلة، قبل ما الحرارة تطلع.'],['1','تصعيد','في النص، لما الليلة تبقى سخنة.'],['2','ذروة','في أعلى نقطة، لما تكونوا خلاص.'],['3','تنفيس','بعد الذروة، لما تهدوا.'],['4','أثر','في الآخر، وقت الكلام.']];
 var TONES=[['','أي باب','يظهر في أي باب في الفصل ده.'],['near','قرب','لما الباب يبقى قرب وكلام.'],['chal','تحدي','لما الباب يبقى تحدّي.'],['order','أمر','لما الباب يبقى أوامر.'],['confess','اعتراف','لما الباب يبقى اعتراف.'],['fire','نار','لما الباب يبقى نار.'],['deep','قرب عميق','لما الباب يبقى قرب عميق.'],['calm','هدوء','لما الباب يبقى هدوء.']];
 function draftKey(){return 'crave_draft_v1_'+((isLocal()?EDITOR:(S&&S.role)||'host'))}
@@ -732,7 +731,7 @@ function openEditor(id){
   else{
     var d=loadDraft();
     if(d){DRAFT=d;toast('Brought back what you were writing')}
-    else DRAFT={id:'',type:'q',level:0,text:'',choices:['',''],voice:'',chapter:0,tone:'',shared:false};
+    else DRAFT={id:'',type:'q',level:0,text:'',choices:['',''],voice:'',chapter:0,tone:'',shared:true,kink:'',tags:[]};
   }
   PAGE='edit';renderEditor();
 }
@@ -752,7 +751,7 @@ function renderEditor(){
   var lv=DRAFT.type==='q'?['Light','Personal','Raw']:(DRAFT.type==='c'?['Mild','Bold','Explicit']:['A touch or a word','A clear order','The sex itself']);
   var h='<h1 style="font-size:30px">'+(DRAFT.id?'Edit the card':'A new card')+'</h1>'+
     '<div class="row">'+TY.map(function(t){return '<div class="bcol"><button class="btn'+(DRAFT.type===t[0]?' gold':'')+'" onclick="setType(\''+t[0]+'\')">'+t[1]+'</button><span class="cap">'+t[2]+'</span></div>'}).join('')+'</div>'+
-    '<textarea id="ed-text" dir="auto" rows="3" style="width:min(860px,94vw);font-size:22px" placeholder="Write it the way you would say it out loud." oninput="onText(this.value)">'+esc(DRAFT.text)+'</textarea>';
+    '<textarea id="ed-text" dir="auto" rows="3" style="width:min(860px,94vw);font-size:22px" placeholder="اكتبها زي ما هتقولها بصوت عالي." oninput="onText(this.value)">'+esc(DRAFT.text)+'</textarea>';
   if(DRAFT.type==='c'){
     h+='<p class="small">Your options:</p><div class="list" id="choices">';
     DRAFT.choices.forEach(function(ch,i){
