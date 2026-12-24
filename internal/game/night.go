@@ -545,7 +545,9 @@ func (s *State) ApplyNight(actor string, a Action) (bool, error) {
 	switch a.Kind {
 	case "startbeat":
 		leader := a.As
+		dice := false
 		if leader != "host" && leader != "guest" {
+			dice = true
 			if int(time.Now().UnixNano())%2 == 0 {
 				leader = "host"
 			} else {
@@ -553,6 +555,7 @@ func (s *State) ApplyNight(actor string, a Action) (bool, error) {
 			}
 		}
 		s.StartBeatNight(leader)
+		s.LeadDice = dice
 		return true, nil
 	case "beat":
 		switch a.ID {

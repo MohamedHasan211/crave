@@ -44,6 +44,7 @@ type State struct {
 	Names             map[string]string `json:"names"`
 	Master            string            `json:"master"`
 	Dice              int               `json:"dice"`
+	LeadDice          bool              `json:"leadDice"`
 	Rolled            bool              `json:"rolled"`
 	Round             int               `json:"round"`
 	Level             int               `json:"level"`

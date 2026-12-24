@@ -23,6 +23,8 @@ func main() {
 			return
 		case "selftest", "--selftest":
 			os.Exit(server.RunSelfTest())
+		case "relaytest", "--relaytest":
+			os.Exit(server.RunRelayTest())
 		case "dumpassets":
 			if len(args) < 2 {
 				fmt.Println("usage: crave dumpassets <dir>")

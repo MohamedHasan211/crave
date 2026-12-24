@@ -372,6 +372,14 @@ function nameOf2(p){
   if(/^[A-Za-z .'-]+$/.test(n)&&n.indexOf(' ')<0)return n;
   return n;
 }
+function chanceNote(b){
+  var r=b.random||[], parts=[];
+  if(r[0])parts.push('نوع الكارت');
+  if(r[1])parts.push('المشهد');
+  if(r[2])parts.push('المكان');
+  if(!parts.length)return '';
+  return 'الحظ اختار: '+parts.join(' و');
+}
 function iso(n){return '\u200f'+n+'\u200f'}
 function beatWhere(b){
   var parts=[];
@@ -391,8 +399,9 @@ function renderTurn(){
     return '<div class="pickrow"><span class="ptitle">'+title+'</span><div class="row" style="gap:8px">'+chips+rnd+'</div></div>';
   }
   var rung=s.rung||1;
+  var who=s.leadDice?'The dice picked: '+esc(nameOf2(leader))+' starts.':'You pick this one. Any row left on Chance is picked for you.';
   el('wrap').innerHTML='<h1 style="font-size:32px">Card '+rung+'</h1>'+
-    '<p class="small">You pick this one. Any row left on Chance is picked for you.</p>'+
+    '<p class="small">'+who+'</p>'+
     '<div class="pickbox">'+row('What kind','kind',o.kinds)+row('The scene','scene',o.scenes)+row('Where','place',o.places)+'</div>'+
     '<div class="row"><div class="bcol"><button class="btn gold" onclick="dealBeat()">Deal the card</button>'+
     '<span class="cap">'+ladderLine(rung)+'</span></div></div>';
@@ -417,7 +426,8 @@ function renderOpen(){
   el('wrap').innerHTML='<p class="small">Card '+(b.rung||1)+'</p>'+
     '<div class="card hasbg">'+bg+'<div class="cin"><p class="title0" dir="auto">'+esc(b.title||'')+'</p>'+
     '<p dir="auto" style="margin-top:16px">'+esc(b.line||b.text||'')+'</p>'+
-    '<p class="small" style="margin-top:14px" dir="auto">'+esc(beatWhere(b))+'</p></div></div>'+
+    '<p class="small" style="margin-top:14px" dir="auto">'+esc(beatWhere(b))+'</p>'+
+    (chanceNote(b)?'<p class="small" style="margin-top:6px" dir="auto">'+esc(chanceNote(b))+'</p>':'')+'</div></div>'+
     '<div class="row"><div class="bcol"><button class="btn done" onclick="act({kind:\'beat\',id:\'done\'})">We did it</button>'+
     '<span class="cap">The night goes up a step.</span></div>'+
     '<div class="bcol"><button class="btn" onclick="act({kind:\'beat\',id:\'skip\'})">Skip</button>'+

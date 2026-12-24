@@ -215,11 +215,13 @@ func (a *App) setStatus(s string) {
 
 func (a *App) CreateRoom(name string) (string, error) {
 	a.mu.Lock()
-	if a.Role != "" {
+	if a.Role != "" && a.Mode != "local" {
 		code := a.Code
 		a.mu.Unlock()
 		return code, errors.New("A room is already open")
 	}
+	// ليلة محفوظة على الجهاز ما تمنعش فتح غرفة
+	a.Role, a.Mode, a.Code = "", "", ""
 	code := newRoomCode()
 	st := game.NewState(name)
 	var saved game.State
