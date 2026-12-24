@@ -775,7 +775,7 @@ function renderEditor(){
        '<p class="small">Whose card:</p><div class="seg">'+
        '<button class="'+(DRAFT.shared?'':'on')+'" onclick="setShared(false)">Mine only</button>'+
        '<button class="'+(DRAFT.shared?'on':'')+'" onclick="setShared(true)">Shared</button></div>'+
-       '<p class="small">'+esc(DRAFT.shared?'Both of you can be dealt it.':'Only you can be dealt it, and only you can open it.')+'</p>';
+       '<p class="small">'+esc(DRAFT.shared?'Both of you can be dealt it.':'It stays in your own library, and it is not dealt in a night you play together.')+'</p>';
   }
   el('wrap').innerHTML=h;
   el('wrap').classList.add('top');
