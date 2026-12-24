@@ -1,5 +1,10 @@
 package cards
 
+// KinkCards is a second, larger card set keyed by play type, with scene tags on
+// every card. It is not wired into the dealer yet: the live library is Catalogue
+// plus Questions. It is kept here because it is the set the next version will
+// deal from once the scene tags are finished, and it is already reviewed.
+
 // kink_cards.go: كروت لكل نوع، متكتّبة على متغيّرات المشهد.
 
 type KinkCard struct {
