@@ -1,9 +1,9 @@
 package server
 
 import (
-	"crave/internal/store"
 	"crave/internal/cards"
 	"crave/internal/game"
+	"crave/internal/store"
 	"crave/internal/ui"
 	"crypto/rand"
 	"encoding/json"
@@ -84,14 +84,14 @@ func NewApp(logPath string) *App {
 	}
 	a.State.Mem = a.mem
 	if resume {
-		a.logf("resumed at %s", a.State.Phase)
+		a.Logf("resumed at %s", a.State.Phase)
 	}
-	a.logf("start app")
+	a.Logf("start app")
 	return a
 }
 
 // logf بيكتب كل خطوة في ملف، عشان لو حاجة وقعت يبقى فيه سبب مكتوب.
-func (a *App) logf(format string, args ...any) {
+func (a *App) Logf(format string, args ...any) {
 	if a.logPath == "" {
 		return
 	}
@@ -120,7 +120,7 @@ func (a *App) Leave() {
 	if dcl != nil {
 		dcl.Stop()
 	}
-	a.logf("left room")
+	a.Logf("left room")
 	a.push()
 }
 
@@ -207,7 +207,7 @@ func (a *App) setStatus(s string) {
 	a.Status = s
 	a.mu.Unlock()
 	if changed {
-		a.logf("status: %s", s)
+		a.Logf("status: %s", s)
 	}
 	a.push()
 }
@@ -231,7 +231,7 @@ func (a *App) CreateRoom(name string) (string, error) {
 	a.Mode = "host"
 	a.cl = NewClient(code, "host")
 	a.Status = "Connecting"
-	a.logf("room created %s topic %s", code, a.cl.Topic())
+	a.Logf("room created %s topic %s", code, a.cl.Topic())
 	a.mu.Unlock()
 	a.persist()
 	a.push()
@@ -261,7 +261,7 @@ func (a *App) JoinRoom(code, name string) error {
 		a.MyCards = mine
 	}
 	a.mu.Unlock()
-	a.logf("joined room %s topic %s", code, topicFor(code))
+	a.Logf("joined room %s topic %s", code, topicFor(code))
 	a.push()
 	go a.cl.Run()
 	go a.guestLoop()
@@ -302,7 +302,7 @@ func (a *App) StartServer(name, addr string) (string, string, error) {
 	a.mu.Lock()
 	a.Addr = ln.Addr().String()
 	a.mu.Unlock()
-	a.logf("server mode on %s room %s", a.Addr, code)
+	a.Logf("server mode on %s room %s", a.Addr, code)
 	a.persist()
 	a.push()
 	return code, a.Addr, nil
@@ -340,7 +340,7 @@ func (a *App) JoinDirect(addr, code, name string) error {
 			time.Sleep(3 * time.Second)
 		}
 	}()
-	a.logf("joined direct %s room %s", addr, a.Code)
+	a.Logf("joined direct %s room %s", addr, a.Code)
 	a.push()
 	return nil
 }
@@ -380,7 +380,7 @@ func (a *App) StartLocal(n1, n2 string) error {
 	a.Mode, a.Role, a.State, a.Code = "local", "local", st, ""
 	a.Status = "Local"
 	a.mu.Unlock()
-	a.logf("local mode started")
+	a.Logf("local mode started")
 	a.persist()
 	a.push()
 	return nil
@@ -403,7 +403,7 @@ func (a *App) ResumeLast() (string, error) {
 	a.cl = NewClient(code, "host")
 	a.Status = "Connecting"
 	a.mu.Unlock()
-	a.logf("resumed session into room %s", code)
+	a.Logf("resumed session into room %s", code)
 	a.persist()
 	a.push()
 	go a.cl.Run()
@@ -420,7 +420,7 @@ func (a *App) SwitchLocal() {
 	}
 	a.Mode, a.Role, a.Status = "local", "local", "Local"
 	a.mu.Unlock()
-	a.logf("switched to local mode")
+	a.Logf("switched to local mode")
 	a.persist()
 	a.push()
 }

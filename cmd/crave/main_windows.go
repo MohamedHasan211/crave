@@ -48,24 +48,24 @@ func main() {
 	defer func() {
 		if r := recover(); r != nil {
 			bootLog("PANIC: %v\n%s", r, string(debug.Stack()))
-			app.logf("PANIC: %v\n%s", r, string(debug.Stack()))
+			app.Logf("PANIC: %v\n%s", r, string(debug.Stack()))
 			messageBox("CRAVE", "Something broke and the app stopped.\nThe reason is written in:\n"+app.LogPath())
 		}
 	}()
 	setDPIAware()
 	bootLog("main: entry")
-	app.logf("windows build starting")
+	app.Logf("windows build starting")
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		bootLog("main: listen failed: %v", err)
-		app.logf("listen failed: %v", err)
+		app.Logf("listen failed: %v", err)
 		messageBox("CRAVE", "I cannot open a local port.\nReason: "+err.Error()+"\n\nالملف:\n"+app.LogPath())
 		return
 	}
 	go http.Serve(ln, app.Handler())
 	url := "http://" + ln.Addr().String() + "/"
 	bootLog("main: local server %s", url)
-	app.logf("local server: %s", url)
+	app.Logf("local server: %s", url)
 
 	ww, wh := windowSize()
 	bootLog("main: creating window %dx%d", ww, wh)
@@ -118,10 +118,10 @@ func main() {
 			procSetWindowPos.Call(uintptr(hwnd), 0, uintptr(nx), uintptr(ny), uintptr(nw), uintptr(nh), 0x0004|0x0010)
 		}
 	}(w.Window())
-	app.logf("window created, navigating")
+	app.Logf("window created, navigating")
 	w.Navigate(url)
 	w.Run()
 	bootLog("main: window closed by user")
-	app.logf("window closed by user")
+	app.Logf("window closed by user")
 	fmt.Println("bye")
 }
