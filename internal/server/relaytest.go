@@ -4,6 +4,7 @@ import (
 	"crave/internal/cards"
 	"crave/internal/game"
 	"fmt"
+	"os"
 	"time"
 )
 
@@ -29,7 +30,13 @@ func RunRelayTest() int {
 		fmt.Println("FAIL timeout:", name)
 		return false
 	}
-	host := NewApp("")
+	fresh := func() *App {
+		if d, err := os.MkdirTemp("", "crave-relay"); err == nil {
+			os.Setenv("HOME", d)
+		}
+		return NewApp("")
+	}
+	host := fresh()
 	code, err := host.CreateRoom("M")
 	check("relay room created", err == nil && code != "")
 	if err != nil {
@@ -38,7 +45,7 @@ func RunRelayTest() int {
 	}
 	fmt.Println("relay room:", code)
 	time.Sleep(6 * time.Second) // وقت طبيعي زي ما الاتنين بيفتحوا البرنامج
-	guest := NewApp("")
+	guest := fresh()
 	check("guest joined relay room", guest.JoinRoom(code, "S") == nil)
 	check("guest connected", wait("connect", 40*time.Second, func() bool {
 		guest.mu.Lock()
@@ -93,7 +100,41 @@ func RunRelayTest() int {
 			return guest.State != nil && guest.State.Points["host"] >= 1
 		}))
 	}
-	other := NewApp("")
+	// الليلة الجديدة عبر الغرفة
+	host.Act(game.Action{Kind: "startbeat", As: "host"})
+	check("beat night started on guest", wait("beat start", 30*time.Second, func() bool {
+		guest.mu.Lock()
+		defer guest.mu.Unlock()
+		return guest.State != nil && guest.State.Phase == game.PhTurn && guest.State.Rung == 1
+	}))
+	time.Sleep(2 * time.Second)
+	host.Act(game.Action{Kind: "beat", ID: "deal", Choices: []string{"", "", ""}})
+	var title string
+	check("beat card reached guest", wait("beat deal", 30*time.Second, func() bool {
+		guest.mu.Lock()
+		defer guest.mu.Unlock()
+		if guest.State != nil && guest.State.Phase == game.PhReveal && guest.State.BeatCard != nil {
+			title = guest.State.BeatCard.Title
+			return title != ""
+		}
+		return false
+	}))
+	time.Sleep(2 * time.Second)
+	host.Act(game.Action{Kind: "beat", ID: "open"})
+	check("the same card, open, on the guest", wait("beat open", 30*time.Second, func() bool {
+		guest.mu.Lock()
+		defer guest.mu.Unlock()
+		return guest.State != nil && guest.State.Phase == game.PhOpen &&
+			guest.State.BeatCard != nil && guest.State.BeatCard.Title == title
+	}))
+	time.Sleep(2 * time.Second)
+	guest.Act(game.Action{Kind: "beat", ID: "done"})
+	check("the guest can close the card", wait("beat done", 30*time.Second, func() bool {
+		host.mu.Lock()
+		defer host.mu.Unlock()
+		return host.State != nil && host.State.Phase == game.PhTurn && host.State.Rung == 2
+	}))
+	other := fresh()
 	other.JoinRoom("ZZZZZZ", "X")
 	time.Sleep(6 * time.Second)
 	other.mu.Lock()

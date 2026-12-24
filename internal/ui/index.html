@@ -334,9 +334,11 @@ function renderStart(){
     '<button class="btn gold big" onclick="startLocal()">Play on this device</button>'+
     '<span class="cap">One device, passed between you.</span>'+
   '</div>'+
+  '<div class="bcol" style="margin-top:10px">'+
+    '<button class="btn" onclick="showTwo()">Two devices, a room code</button>'+
+    '<span class="cap">One opens the room and reads the code out, the other types it. Works from anywhere.</span>'+
+  '</div>'+
   '<div class="links">'+
-    '<a href="#" onclick="showTwo();return false">Two devices instead</a>'+
-    '<span class="dot">·</span>'+
     '<a href="#" onclick="goHow();return false">How it works</a>'+
     (S&&S.hasSaved?'<span class="dot">·</span><a href="#" onclick="resumeLast();return false">Continue the last night</a>':'')+
   '</div>'+
@@ -399,9 +401,15 @@ function renderTurn(){
     return '<div class="pickrow"><span class="ptitle">'+title+'</span><div class="row" style="gap:8px">'+chips+rnd+'</div></div>';
   }
   var rung=s.rung||1;
-  var who=s.leadDice?'The dice picked: '+esc(nameOf2(leader))+' starts.':'You pick this one. Any row left on Chance is picked for you.';
+  if(me()!==leader){
+    el('wrap').innerHTML='<h1 style="font-size:32px">Card '+rung+'</h1>'+
+      '<p class="small" dir="rtl">'+esc(nameOf2(leader))+(leader==='host'?' بيختار':' بتختار')+' الكارت.</p>'+
+      '<p class="small">Waiting for them. It comes to this screen too.</p>';
+    return;
+  }
+  var who=s.leadDice?'الزهر اختار: '+esc(nameOf2(leader))+(leader==='host'?' يبدأ.':' تبدأ.'):'You pick this one. Any row left on Chance is picked for you.';
   el('wrap').innerHTML='<h1 style="font-size:32px">Card '+rung+'</h1>'+
-    '<p class="small">'+who+'</p>'+
+    '<p class="small" dir="auto">'+who+'</p>'+
     '<div class="pickbox">'+row('What kind','kind',o.kinds)+row('The scene','scene',o.scenes)+row('Where','place',o.places)+'</div>'+
     '<div class="row"><div class="bcol"><button class="btn gold" onclick="dealBeat()">Deal the card</button>'+
     '<span class="cap">'+ladderLine(rung)+'</span></div></div>';
