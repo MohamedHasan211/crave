@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<title>CRAVE</title>
+<style>
+:root{--gold:#e3b578;--cream:#f8efe6;--muted:#c8a9b4;--line:rgba(227,181,120,.25)}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;color:var(--cream);font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+--l1:#4a1229;--l2:#170a13;--l3:#2a1020;--l4:#3a1226;
+background:radial-gradient(1200px 700px at 15% -10%,var(--l1),transparent 60%),linear-gradient(160deg,var(--l2),var(--l3) 55%,var(--l4));
+transition:background 2.4s ease, filter 2.4s ease}
+body.glow{filter:brightness(1.12) saturate(1.05)}
+.card{padding:18px 24px;width:min(760px,94vw);margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.card p{max-width:100%}
+.timg{width:min(520px,86%) !important;height:auto !important;aspect-ratio:3/2}
+.timg img{width:100%;height:100%;object-fit:cover;display:block}
+.card p[dir=auto]{font-size:38px;line-height:1.35}
+.card .title0{font-size:44px}
+.card .cmd{font-size:40px}
+.card{transition:box-shadow .5s ease, border-color .5s ease, transform .35s ease}
+.card.decide{box-shadow:0 0 60px rgba(227,181,120,.35);border-color:rgba(227,181,120,.6)}
+#app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(20,8,15,.6)}
+.pl{display:flex;gap:8px;align-items:center;padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid transparent}
+.pl.on{border-color:var(--gold);background:rgba(227,181,120,.12)}
+.pl b{color:var(--gold);font-size:20px}
+.pl span{font-size:17px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow{flex:1}
+.barlabel{color:var(--muted);font-size:15px;margin-left:6px}
+.grid2{width:min(660px,94vw);display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.mlist{width:min(560px,92vw);display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.mrow{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--cream);font:inherit;cursor:pointer;min-height:54px;justify-content:center}
+.mrow:hover{border-color:var(--gold)}
+.mt{font-size:18px;font-weight:700}
+.ml{font-size:14px;color:var(--muted)}
+.chip{border:1px solid var(--gold);color:var(--gold);border-radius:12px;padding:6px 12px;font:inherit;background:rgba(227,181,120,.12);cursor:pointer}
+.off{background:rgba(224,138,90,.15);border-bottom:1px solid rgba(224,138,90,.5);color:#f0c3a8;padding:8px 14px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:center}
+.off button{font:inherit;font-size:14px;border:1px solid #e08a5a;background:none;color:#f0c3a8;border-radius:9px;padding:5px 10px;cursor:pointer}
+.wrap{flex:1;overflow:hidden;padding:14px 20px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:13px;text-align:center}
+h1{font-size:clamp(38px,6vw,70px);margin:0;background:linear-gradient(180deg,#ffe9c8,#e3b578 60%,#b4763c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{font:inherit;font-size:19px;font-weight:600;padding:15px 22px;border-radius:16px;border:1px solid var(--line);
+background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:var(--cream);cursor:pointer;min-height:58px;min-width:180px}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:linear-gradient(180deg,#e8bd85,#c2904f);color:#2a1018;border-color:#f0cf9f;font-weight:800}
+.btn.done{background:linear-gradient(180deg,#3d8a63,#2a6647);border-color:#5aa87c;font-weight:800}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+input,textarea{font:inherit;font-size:18px;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--cream);outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}
+.card{width:min(820px,94vw);border-radius:22px;border:1px solid var(--line);padding:26px;background:linear-gradient(165deg,#2b1220,#1c0b14);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.card .tags{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.tag{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:4px 14px;color:var(--gold)}
+.card p{font-size:clamp(21px,2.8vw,34px);line-height:1.6;margin:0;font-weight:600;text-wrap:balance}
+.card p.small{font-size:15px;line-height:1.8;font-weight:400}
+.cmd{font-size:clamp(17px,2vw,22px);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);opacity:.85;margin:0}
+.eq{display:flex;gap:5px;justify-content:center;margin-top:20px}
+.eq i{width:4px;height:16px;background:var(--gold);opacity:.55;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}.eq i:nth-child(5){animation-delay:.6s}
+@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.title0{opacity:.72}
+.sil{height:120px}
+.offer{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.oc{width:min(260px,30vw);min-height:190px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(165deg,#2b1220,#1c0b14);
+padding:16px;cursor:pointer;color:var(--cream);font:inherit;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+.oc:hover{border-color:var(--gold)}
+.oc .t{color:var(--gold);font-size:14px;border:1px solid var(--line);border-radius:99px;padding:3px 12px}
+.oc .x{font-size:17px;line-height:1.7}
+.code{font-size:clamp(34px,6vw,56px);letter-spacing:8px;font-weight:800;color:var(--gold)}
+.small{color:var(--muted);font-size:15px;line-height:1.9;margin:0}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:rgba(20,8,15,.95);border:1px solid var(--line);
+padding:10px 18px;border-radius:12px;font-size:16px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.list{width:min(820px,94vw);display:flex;flex-direction:column;gap:8px;text-align:left}
+.li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03);font-size:16px}
+.li .m{color:var(--muted);font-size:13px;margin-top:4px}
+.li button{margin-inline-start:auto;background:none;border:1px solid var(--line);color:#e08a9a;border-radius:8px;width:30px;height:30px;cursor:pointer}
+.seg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.seg button{font:inherit;font-size:17px;padding:9px 15px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--cream);cursor:pointer}
+.seg button.on{border-color:var(--gold);color:var(--gold);background:rgba(227,181,120,.18);font-weight:700}
+.seg button small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px;letter-spacing:0}
+.seg button.on small{color:#e0c6b0}
+.hide{display:none!important}
+.timg{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.timg img{width:100%;height:100%;object-fit:cover}
+.timg span{position:absolute;font-size:11px;color:var(--muted);opacity:0}
+.timg.missing span{opacity:1}
+.cap{color:var(--muted);font-size:14px;line-height:1.7;margin:-6px 0 2px;max-width:300px}
+.wrap.top{justify-content:flex-start}
+#wrap.center{justify-content:center}
+.names{gap:14px;margin-top:2px}
+.names input{width:min(240px,44vw);text-align:center}
+.btn.big{font-size:21px;min-width:300px;padding:17px 26px}
+.links{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.links a{color:var(--muted);font-size:15px;text-decoration:none;border-bottom:1px solid rgba(200,169,180,.35);padding-bottom:1px}
+.links a:hover{color:var(--gold);border-color:var(--gold)}
+.links .dot{color:rgba(200,169,180,.45);font-size:13px}
+.joinrow{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.joinrow .or{color:rgba(200,169,180,.5);font-size:15px}
+.joinrow input{width:150px;text-align:center;letter-spacing:4px;min-height:58px}
+.joinrow .btn{min-width:170px}
+.ver{color:rgba(200,169,180,.5);font-size:12px;margin:10px 0 0}
+.bcol{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:320px}
+.bcol .btn{width:100%}
+
+#wrap>*{animation:rise .42s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.list .li{animation:rise .42s cubic-bezier(.2,.7,.3,1) both}
+.list .li:nth-child(1){animation-delay:.03s}.list .li:nth-child(2){animation-delay:.06s}
+.list .li:nth-child(3){animation-delay:.09s}.list .li:nth-child(4){animation-delay:.12s}
+.list .li:nth-child(5){animation-delay:.15s}.list .li:nth-child(6){animation-delay:.18s}
+.list .li:nth-child(7){animation-delay:.21s}.list .li:nth-child(8){animation-delay:.24s}
+.ic{width:1em;height:1em;vertical-align:-.12em;margin-left:.25em}
+.btn{transition:transform .18s ease, box-shadow .3s ease, background .3s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn:active{transform:translateY(0) scale(.985)}
+.card{animation:cardin .5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes cardin{from{opacity:0;transform:scale(.97) translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){#wrap>*,.list .li,.card{animation:none}}
+</style></head><body><div id="app">
+<div class="off hide" id="off">Connection dropped. Trying again… <button onclick="switchLocal()">Keep playing on this device</button></div>
+<div class="bar hide" id="bar">
+  <button class="chip" id="btn-back">&larr; Back</button>
+  <span class="barlabel" id="btn-chapter"></span>
+  <div class="grow"></div>
+  <button class="chip" id="btn-menu">Menu</button>
+</div>
+<div class="wrap" id="wrap"></div>
+<div class="toast" id="toast"></div>
+<audio id="bed" loop preload="auto"></audio>
+</div>
+<script>
+var S=null, PAGE="", EDITOR="host", VIEWAS="host";
+function el(id){return document.getElementById(id)}
+function toast(m){var t=el('toast');t.textContent=m;t.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(function(){t.classList.remove('on')},2200)}
+function api(p,b){return fetch(p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):null}).then(function(r){return r.json()})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var TYPE={q:'Question',c:'Choice',a:'Act'},
+    LVQ=['Light','Personal','Raw'], LVC=['Mild','Bold','Explicit'], LVA=['A touch or a word','A clear order, real touch','The sex itself'],
+    LV=LVQ, LVS=['Light','Bold','Explicit'], CHAP=['Warm-up','Build','Peak','Cool down','After'];
+function st(){return (S&&S.state)||{}}
+function nameOf(p){var n=(st().names||{})[p];return n||(p==='host'?'Him':'Her')}
+function isMaster(){if(!S)return false;var s=st();if(S.mode==='local')return s.master===VIEWAS&&s.rolled;return s.master===S.role&&s.rolled}
+function setView(w,btn){VIEWAS=w;var p=el('sg-v');if(p)Array.prototype.forEach.call(p.children,function(b){b.classList.remove('on')});if(btn)btn.classList.add('on');render()}
+function isLocal(){return S&&S.mode==='local'}
+function act(a){return api('/api/act',a).then(function(r){if(!r.ok)toast(r.error||'Not now');return r})}
+var MUTE=false, BEDCH=-1;
+function sfx(n){if(MUTE)return;try{var a=new Audio('/audio/'+n+'.mp3');a.volume=0.5;a.play().catch(function(){})}catch(e){}}
+var BEDKEY='';
+function fade(a,from,to,ms,done){
+  var t0=Date.now();
+  if(a.__f)clearInterval(a.__f);
+  a.__f=setInterval(function(){
+    var k=Math.min(1,(Date.now()-t0)/ms);
+    try{a.volume=from+(to-from)*k}catch(e){}
+    if(k>=1){clearInterval(a.__f);a.__f=null;if(done)done()}
+  },40);
+}
+function bedFile(mood,ch){
+  var pre={hard:'h',warm:'w',playful:'p'}[mood]||'w';
+  return '/audio/music/'+pre+(Math.min(4,ch||0)+1)+'.mp3';
+}
+function bed(mood,ch){
+  if(MUTE){el('bed').pause();BEDKEY='';return}
+  var key=(mood||'warm')+'-'+(ch||0);
+  if(BEDKEY===key)return;
+  BEDKEY=key;
+  var a=el('bed'), src=bedFile(mood,ch);
+  window.__bed=(window.__bed||[]); window.__bed.push(src);
+  var start=function(){a.src=src;a.volume=0;var p=a.play();if(p&&p.catch)p.catch(function(){});fade(a,0,0.30,1400)};
+  if(a.src&&!a.paused){fade(a,a.volume,0,700,start)}else start();
+}
+function lights(ch){
+  var pal=[['#4a1229','#170a13','#2a1020','#3a1226'],
+           ['#5a1430','#1a0a14','#321226','#43152a'],
+           ['#6b1733','#200b16','#3d142a','#521a30'],
+           ['#3d1226','#120810','#241019','#2f1120'],
+           ['#241026','#0e0710','#1c0d18','#26101f']][Math.max(0,Math.min(4,ch||0))];
+  var b=document.body.style;
+  b.setProperty('--l1',pal[0]);b.setProperty('--l2',pal[1]);b.setProperty('--l3',pal[2]);b.setProperty('--l4',pal[3]);
+}
+var STAGE={id:'',step:0,adv:0};
+function stageOf(c){
+  if(STAGE.id!==c.id){
+    STAGE.id=c.id; STAGE.step=0;
+    setTimeout(function(){if(STAGE.id!==c.id)return;STAGE.step=2;render()},1200);
+  }
+  return STAGE.step;
+}
+
+
+var ICON={
+ dice:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+ flame:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 6 6 10a6 6 0 1 1-12 0c0-2 1-3.5 2.5-5C9.5 6.5 11 5 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+ lips:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-3 6-4 9-4s6 1 9 4c-3 4-6 5-9 5s-6-1-9-5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18" stroke="currentColor" stroke-width="1.2"/></svg>',
+ talk:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H9l-5 4V6z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+ clock:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+};
+
+function applyPal(){
+  var s=st(), t=null, all=(S&&S.themes)||[];
+  for(var i=0;i<all.length;i++){if(all[i].id===s.themeId){t=all[i];break}}
+  var r=document.body.style, p=t&&t.pal;
+  if(p&&p.length===4){r.setProperty('--l1',p[0]);r.setProperty('--l2',p[1]);r.setProperty('--l3',p[2]);r.setProperty('--l4',p[3]);}
+  else{r.setProperty('--l1','#4a1229');r.setProperty('--l2','#170a13');r.setProperty('--l3','#2a1020');r.setProperty('--l4','#3a1226');}
+}
+
+function render(){renderInner();setTimeout(fitPage,25);setTimeout(fitPage,180);setTimeout(fitPage,600)}
+function fitPage(){
+  var w=el('wrap');if(!w)return;
+  w.scrollTop=0;
+  w.style.transform='none';
+  var need=w.scrollHeight, have=w.clientHeight;
+  w.classList.remove('center');
+  if(need>have&&need>0){var sc=Math.max(0.62,have/need);w.style.transform='scale('+sc+')';return}
+  if(S&&S.mode){
+    var kids=w.children, wt=w.getBoundingClientRect().top, bottom=0;
+    for(var i=0;i<kids.length;i++){var r=kids[i].getBoundingClientRect();if(r.bottom-wt>bottom)bottom=r.bottom-wt}
+    if(bottom<have-40)w.classList.add('center');
+  }
+}
+window.addEventListener('resize',function(){setTimeout(fitPage,30)});
+function renderInner(){
+  applyPal();
+  if(!S)return;
+  el('wrap').classList.remove('top');
+  el('wrap').classList.toggle('center',!inGame);
+  var s=st(), inGame=!!S.mode;
+  el('bar').classList.toggle('hide',!inGame&&!PAGE);
+  el('off').classList.toggle('hide',!(inGame&&!isLocal()&&S.status&&S.status!=='Connected'));
+  var barTxt=(inGame&&(s.shapeTitle||s.themeName))?(s.shapeTitle?(s.shapeTitle+(s.themeName?' · '+s.themeName:'')):s.themeName):'';
+  el('btn-chapter').textContent=barTxt;
+  el('btn-chapter').classList.toggle('hide',!barTxt);
+  el('btn-back').classList.toggle('hide',!inGame&&!PAGE);
+  if(inGame){lights(s.chapter||0); bed(s.mood,s.chapter||0);}
+  if(PAGE==='cards')return renderCards();
+  if(PAGE==='photos')return renderPhotos();
+  if(PAGE==='how')return renderHow();
+  if(PAGE==='menu')return renderMenu();
+  if(PAGE==='room')return renderRoom();
+  if(PAGE==='cat')return renderCat();
+  if(PAGE==='cast')return renderCast();
+  if(PAGE==='edit')return renderEditor();
+  if(!inGame)return renderStart();
+  if(s.phase==='length')return renderLength();
+  if(s.phase==='lead')return renderLead();
+  if(s.phase==='types')return renderTypes();
+  if(s.phase==='theme')return renderThemes();
+  if(s.phase==='shape')return renderShape();
+  if(s.phase==='limits')return renderLimits();
+  if(s.phase==='end')return renderEnd();
+  if(s.phase==='thread')return renderThread();
+  if(s.phase==='card'){renderCard();applyPal();setTimeout(fitPage,20);return}
+  if(!s.rolled)return renderSecret();
+  return renderMap();
+}
+
+function renderLead(){
+  var s=st(), h='<h1 style="font-size:34px">Who leads tonight?</h1>'+
+  '<p class="small">One tap. Nobody sees the answer until it is decided.</p><div class="row">'+
+  '<div class="bcol"><button class="btn" onclick="act({kind:\'lead\',id:\'host\'})">'+esc(nameOf('host'))+' leads</button><span class="cap">They take it, you follow.</span></div>'+
+  '<div class="bcol"><button class="btn" onclick="act({kind:\'lead\',id:\'guest\'})">'+esc(nameOf('guest'))+' leads</button><span class="cap">You take it, they follow.</span></div>'+
+  '<div class="bcol"><button class="btn" onclick="act({kind:\'lead\',id:\'dice\'})">Let the dice pick '+ICON.dice+'</button><span class="cap">Decided for you, no argument.</span></div>'+
+  '</div>';
+  el('wrap').innerHTML=h;
+}
+
+function renderTypes(){
+  var s=st(), mine=s.types||[], all=(S&&S.types)||[];
+  var chip=function(t){var on=mine.indexOf(t.id)>=0;
+    return '<button class="chip" style="'+(on?'background:rgba(227,181,120,.32);border-color:#e3b578':'')+'" onclick="act({kind:\'type\',id:\''+t.id+'\',done:'+(on?'false':'true')+'})" title="'+esc(t.line)+'">'+esc(t.title)+'</button>';};
+  var h='<h1 style="font-size:34px">What do you want tonight?</h1>'+
+  '<p class="small">Pick one or more. Nothing is picked, it deals from everything.</p>'+
+  '<div class="row" style="gap:8px;max-width:900px">'+all.map(chip).join('')+'</div>'+
+  '<div class="row"><div class="bcol"><button class="btn gold" onclick="act({kind:\'starttypes\'})">Deal the night ▶</button><span class="cap">First card comes now.</span></div>'+
+  '<div class="bcol"><button class="btn" onclick="act({kind:\'type\',id:\'dice\'})">Let the dice pick '+ICON.dice+'</button><span class="cap">One or two types, chosen for you.</span></div></div>';
+  el('wrap').innerHTML=h;
+}
+
+function renderShape(){
+  var s=st(), h='<h1 style="font-size:34px">What kind of night?</h1>'+
+  '<p class="small">This sets the pace. It is not a length and nothing is timed.</p><div class="row">'+
+  '<div class="bcol"><button class="btn gold" onclick="act({kind:\'shape\',id:\'fuse\'})">Hot from the first card '+ICON.flame+'</button><span class="cap">No warm-up at all. Acts, straight away.</span></div>'+
+  '<div class="bcol"><button class="btn gold" onclick="act({kind:\'shape\',id:\'slow\'})">Slow</button><span class="cap">Quiet cards first. The hot ones have to be earned.</span></div>'+
+  '<div class="bcol"><button class="btn gold" onclick="act({kind:\'shape\',id:\'talk\'})">Talk only '+ICON.talk+'</button><span class="cap">Questions and words. No acts dealt tonight.</span></div>'+
+  '<div class="bcol"><button class="btn" onclick="act({kind:\'shape\',id:\'dice\'})">Let the dice pick '+ICON.dice+'</button><span class="cap">Any of the six kinds of night.</span></div>'+
+  '</div>';
+  el('wrap').innerHTML=h;
+}
+function renderLimits(){
+  var s=st(), off=s.off||{};
+  var chip=function(id,label){var on=!!off[id];
+    return '<button class="chip" style="'+(on?'opacity:.55;text-decoration:line-through':'background:rgba(227,181,120,.22)')+'" onclick="act({kind:\'limit\',id:\''+id+'\',done:'+(on?'false':'true')+'})">'+label+'</button>';};
+  var h='<h1 style="font-size:34px">Anything off tonight?</h1>'+
+  '<p class="small">Tap anything that is not on the table. Skip it if nothing is.</p>'+
+  '<div class="row" style="gap:8px">'+chip('acts','Acts')+chip('questions','Questions')+chip('choices','Choices')+chip('hard','The hard stuff')+'</div>'+
+  '<div class="row"><div class="bcol"><button class="btn gold" onclick="act({kind:\'start\'})">Start ▶</button><span class="cap">First card comes now.</span></div></div>';
+  el('wrap').innerHTML=h;
+}
+
+function renderStart(){
+  var v=(S&&S.version)?S.version:'';
+  el('wrap').innerHTML='<h1>CRAVE</h1>'+
+  '<p class="small">Every card is written by the two of you. Nothing comes ready-made.</p>'+
+  '<div class="row names">'+
+    '<input id="n1" placeholder="Your name" dir="auto" maxlength="16">'+
+    '<input id="n2" placeholder="Their name" dir="auto" maxlength="16">'+
+  '</div>'+
+  '<div class="bcol">'+
+    '<button class="btn gold big" onclick="startLocal()">Play on this device</button>'+
+    '<span class="cap">One device, passed between you.</span>'+
+  '</div>'+
+  '<div class="links">'+
+    '<a href="#" onclick="showTwo();return false">Two devices instead</a>'+
+    '<span class="dot">·</span>'+
+    '<a href="#" onclick="goHow();return false">How it works</a>'+
+    (S&&S.hasSaved?'<span class="dot">·</span><a href="#" onclick="resumeLast();return false">Continue the last night</a>':'')+
+  '</div>'+
+  '<div id="two" class="joinrow hide">'+
+    '<button class="btn" onclick="createRoom()">Open a room</button>'+
+    '<span class="or">or</span>'+
+    '<input id="cd" placeholder="Code" maxlength="8">'+
+    '<button class="btn" onclick="joinRoom()">Join</button>'+
+  '</div>'+
+  '<p class="cap" id="twocap" style="display:none;max-width:34em">Open a room and you get a code. They type it on their device to join you.</p>'+
+  '<p class="ver">v'+esc(v)+'</p>';
+}
+function showTwo(){var t=el('two');if(!t)return;t.classList.remove('hide');var c=el('twocap');if(c)c.style.display='block';setTimeout(fitPage,30)}
+function refresh(){fetch('/api/state').then(function(r){return r.json()}).then(function(j){S=j;render()})}
+function createRoom(){api('/api/room',{mode:'create',name:(el('n1')||{}).value}).then(function(r){if(!r.ok)toast(r.error);else toast('Room open')})}
+function joinRoom(){api('/api/room',{mode:'join',name:(el('n1')||{}).value,code:(el('cd')||{}).value}).then(function(r){if(!r.ok)toast(r.error);else toast('You are in')})}
+function startLocal(){api('/api/local',{n1:(el('n1')||{}).value||'Him',n2:(el('n2')||{}).value||'Her'}).then(function(r){if(!r.ok)toast(r.error);else toast('This device')})}
+function resumeLast(){api('/api/resume',{}).then(function(r){if(!r.ok)toast(r.error);else toast('Resumed: '+r.code)})}
+function switchLocal(){api('/api/local',{mode:'switch'}).then(function(){toast('You are both on this device now')})}
+function intentOf(p){var i=(st().intent||{})[p];return i||''}
+function whoSwitch(){return '<div class="seg" id="sg-v"><button class="'+(VIEWAS==='host'?'on':'')+'" onclick="setView(\'host\',this)">As '+esc(nameOf('host'))+'</button><button class="'+(VIEWAS==='guest'?'on':'')+'" onclick="setView(\'guest\',this)">As '+esc(nameOf('guest'))+'</button></div>'}
+function intentOf(p){var i=(st().intent||{})[p];return i||''}
+function whoSwitch(){return '<div class="seg" id="sg-v"><button class="'+(VIEWAS==='host'?'on':'')+'" onclick="setView(\'host\',this)">as '+esc(nameOf('host'))+'</button><button class="'+(VIEWAS==='guest'?'on':'')+'" onclick="setView(\'guest\',this)">as '+esc(nameOf('guest'))+'</button></div>'}
+function me(){return isLocal()?VIEWAS:(S&&S.role)||'host'}
+
+// ---- ١. طول الليلة ----
+function renderLength(){
+  var have=(st().cards||[]).length, h='';
+  if(!isLocal() && S.code)h+='<p class="small">The code they type in:</p><div class="code">'+esc(S.code)+'</div><p class="small">'+esc(S.status||'')+'</p>';
+  if(have<3){
+    h+='<p class="small">You have '+have+' cards. You need at least 3 to start the night.</p>'+
+      '<div class="row"><div class="bcol"><button class="btn gold" onclick="goCards()">Write your cards</button><span class="cap">Your words, and you can add or edit any time.</span></div></div>';
+    if(isLocal())h+=whoSwitch();
+    el('wrap').innerHTML=h;return;
+  }
+  h+='<p class="small">Pick the length. Not a setting, one decision now.</p>'+
+    '<div class="row">'+
+    '<div class="bcol"><button class="btn gold" onclick="act({kind:\'length\',id:\'short\'})">Short night</button><span class="cap">Three chapters, about half an hour.</span></div>'+
+    '<div class="bcol"><button class="btn" onclick="act({kind:\'length\',id:\'full\'})">Full night</button><span class="cap">Five chapters, about an hour and a quarter, with a quiet chapter in the middle.</span></div>'+
+    '</div>'+
+    '<div class="row"><div class="bcol"><button class="btn" onclick="goCards()">Your cards ('+have+')</button><span class="cap">Add or edit before you start.</span></div></div>';
+  if(isLocal())h+=whoSwitch();
+  el('wrap').innerHTML=h;
+}
+
+// ---- ٢. الاختيار السري ----
+function renderSecret(){
+  var m=me(), mine=intentOf(m), theirs=intentOf(m==='host'?'guest':'host'), h='';
+  if(!mine){
+    h+='<p class="small" style="max-width:660px">You each pick in secret. Nobody sees the other pick until you both have.</p>'+
+      '<div class="row">'+
+      '<div class="bcol"><button class="btn gold" onclick="act({kind:\'intent\',id:\'lead\',as:\''+m+'\'})">I lead</button><span class="cap">You take the night, without having to ask.</span></div>'+
+      '<div class="bcol"><button class="btn" onclick="act({kind:\'intent\',id:\'serve\',as:\''+m+'\'})">I follow</button><span class="cap">You hand yourself over tonight.</span></div>'+
+      '<div class="bcol"><button class="btn" onclick="act({kind:\'intent\',id:\'chance\',as:\''+m+'\'})">Leave it to luck</button><span class="cap">The game picks who leads, so neither of you has to ask.</span></div>'+
+      '</div>';
+  } else if(!theirs){
+    h+='<p class="small">Your pick is in, and nobody can see it. '+(isLocal()?'Hand the device over to the other one.':'Waiting for the other one.')+'</p>'+
+      '<div class="row"><div class="bcol"><button class="btn" onclick="act({kind:\'intent\',id:\'\',as:\''+m+'\'})">Change my pick</button><span class="cap">Choose again, before the other one picks.</span></div></div>';
+  } else {
+    h+='<p class="small">You both picked. '+(isLocal()?'':'Waiting for the reveal.')+'</p>';
+  }
+  if(isLocal())h+=whoSwitch();
+  el('wrap').innerHTML=h;
+}
+
+// ---- ٣. خريطة الليلة ----
+function renderMap(){
+  var s=st(), h='';
+  h+='<h1 style="font-size:30px">'+esc(s.chapterTitle||'')+'</h1>'+
+     '<p class="small" style="max-width:760px">'+esc(s.counters||'')+'</p>';
+  if(s.intentNote)h+='<p class="small" style="color:#e8bd85">'+esc(s.intentNote)+(s.dice>0?' · dice '+s.dice:'')+'</p>';
+  h+='<p class="small">Two doors. The door you take opens the next chapter, and leaves a thread.</p><div class="row">';
+  (s.doors||[]).forEach(function(d){
+    h+='<div class="bcol"><button class="btn gold" onclick="act({kind:\'door\',id:\''+d.id+'\'})">'+esc(d.title)+'</button><span class="cap">'+esc(d.line)+'</span></div>';
+  });
+  h+='</div><div class="row"><div class="bcol"><button class="btn" onclick="goCards()">Cards</button><span class="cap">Add or edit your cards any time.</span></div></div>';
+  el('wrap').innerHTML=h;
+}
+
+// ---- ٤. الكارت ----
+function renderCard(){
+  var s=st(), m=isMaster(), c=s.pick, step=stageOf(c||{});
+  if(!c){el('wrap').innerHTML='<p class="small">No card in this door.</p>';return}
+  var tags='<div class="tags"><span class="tag">'+TYPE[c.type]+'</span><span class="tag">'+(c.type==='q'?LVQ:c.type==='c'?LVC:LVA)[c.level]+'</span></div>';
+  if(step===0){
+    el('wrap').innerHTML='<div class="card">'+tags+'<p class="title0" dir="auto">'+esc(c.title||c.text)+'</p></div><div class="sil"></div>';
+    return;
+  }
+  if(step===1){
+    el('wrap').innerHTML='<div class="card">'+tags+'<p class="cmd" dir="auto">&ldquo;'+esc(c.cmd||c.title||c.text)+'&rdquo;</p><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div><div class="sil"></div>';
+    return;
+  }
+  var shown = m ? c.text : (c.title||c.text);
+  var ch='';
+  if(m && c.choices && c.choices.length){
+    ch='<div class="seg" style="margin-top:16px">'+c.choices.map(function(x){return '<span class="tag" dir="auto" style="font-size:17px;padding:8px 16px">'+esc(x)+'</span>'}).join('')+'</div>';
+  }
+  var who = isLocal() ? '<div class="seg" id="sg-v"><button class="'+(VIEWAS==='host'?'on':'')+'" onclick="setView(\'host\',this)">as '+esc(nameOf('host'))+'</button><button class="'+(VIEWAS==='guest'?'on':'')+'" onclick="setView(\'guest\',this)">as '+esc(nameOf('guest'))+'</button></div>' : '';
+  var h=who+'<div class="card">'+themeImg(st().themeId||'none',560)+tags+'<p dir="auto">'+esc(shown)+'</p>'+ch+
+
+        '</div>';
+  if(m){
+    var w=c.type==='q'?['We answered','You talked it through. Trust goes up.','We passed','It goes by, and leaves a thread open.']
+          :(c.type==='c'?['We chose','One of you chose, the other did it.','We passed','It goes by, and leaves a thread open.']
+          :['We did it','You did what the card said. Trust and heat go up.','We skipped','It goes by, and leaves a thread open.']);
+    h+='<div class="row"><div class="bcol"><button class="btn done" onclick="doVerdict(1)">'+w[0]+'</button><span class="cap">'+w[1]+'</span></div>'+
+       '<div class="bcol"><button class="btn" onclick="doVerdict(0)">'+w[2]+'</button><span class="cap">'+w[3]+'</span></div></div>';
+  } else {
+    h+='<p class="small">'+esc(nameOf(s.master))+' reads this one and decides. '+esc(nameOf(s.master==='host'?'guest':'host'))+' gets a card of their own next.</p>';
+  }
+  el('wrap').innerHTML=h;
+}
+
+// ---- ٥. الخيط ----
+function renderThread(){
+  var s=st(), t=(s.threads||[])[(s.threads||[]).length-1]||{label:''}, h='';
+  h+='<h1 style="font-size:28px">A thread is open</h1><p class="small" style="max-width:700px" dir="auto">'+esc(t.label)+'</p>'+
+     '<p class="small">Close it now, or leave it for the next chapter?</p><div class="row">'+
+     '<div class="bcol"><button class="btn gold" onclick="act({kind:\'thread\',id:\'close\'})">Close it now</button><span class="cap">You talk about it, and trust goes up.</span></div>'+
+     '<div class="bcol"><button class="btn" onclick="act({kind:\'thread\',id:\'leave\'})">Leave it</button><span class="cap">It stays hanging, and it changes the ending if it stays open.</span></div>'+
+     '</div>'+
+     '<p class="small">Or write your own thread:</p><div class="row"><input id="thr" dir="auto" placeholder="Write the thread…" style="width:min(420px,90vw)"><button class="btn" onclick="addThread()">Add the thread</button></div>';
+  el('wrap').innerHTML=h;
+}
+function addThread(){var v=(el('thr')||{}).value||'';if(v.trim().length<3){toast('Write the thread first');return}act({kind:'threadnew',name:v})}
+
+// ---- ٦. النهاية ----
+function cardText(id){
+  var all=((S&&S.catalogue)||[]).concat(((S&&S.questions)||[]).map(function(q){return {id:'qq-'+q.id,text:q.text}}));
+  for(var i=0;i<all.length;i++){if(all[i].id===id)return all[i].text}
+  var mine=(st().cards||[]);
+  for(var k=0;k<mine.length;k++){if(mine[k].id===id)return mine[k].text}
+  return id;
+}
+function renderEnd(){
+  var s=st();
+  el('wrap').innerHTML='<h1 style="font-size:38px">'+esc(s.endingTitle||'The night is over')+'</h1>'+
+    '<p class="small" style="max-width:720px">'+esc(s.endingLine||'')+'</p>'+
+    '<p class="small" style="max-width:760px">'+esc(s.counters||'')+'</p>'+
+    '<div class="row"><div class="bcol"><button class="btn gold" onclick="act({kind:\'reset\'})">New night</button><span class="cap">Back to the start, your cards stay.</span></div></div>';
+}
+function doVerdict(ok){sfx(ok?'sfx-done':'sfx-skip');if(ok)decideGlow();act({kind:'verdict',done:!!ok})}
+function move(id){sfx(id==='order'?'sfx-order':'sfx-done');act({kind:'move',id:id,target:90}).then(function(){toast('Logged: '+id)})}
+function clockText(dl){var d=Math.max(0,dl-Math.floor(Date.now()/1000));var m=Math.floor(d/60),ss=d%60;return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss}
+var CLOCK=null;
+function tickClock(){
+  var s=st(); var e=document.getElementById('clock');
+  if(!s||!(s.deadline>0)){if(CLOCK){clearInterval(CLOCK);CLOCK=null}return}
+  if(e)e.textContent=clockText(s.deadline);
+  if(s.deadline-Math.floor(Date.now()/1000)<=0){clearInterval(CLOCK);CLOCK=null;act({kind:'expire'})}
+}
+setInterval(function(){if(st().deadline>0){if(!CLOCK)CLOCK=setInterval(tickClock,1000);tickClock()}},1000);
+function decideGlow(){var c=document.querySelector('.card');if(c){c.classList.add('decide');setTimeout(function(){c.classList.remove('decide')},900)}}
+
+function goCards(){PAGE='cards';render()}
+function goPhotos(){PAGE='photos';render()}
+function goHow(){PAGE='how';render()}
+function goMenu(){PAGE='menu';render()}
+function renderMenu(){
+  var inGame=!!(S&&S.mode), h='<h1 style="font-size:30px">Menu</h1><div class="mlist">';
+  if(inGame)h+=mrow('Back to the night','Return to where you were','closeMenu()');
+  h+=mrow('Your cards','Write, edit, keep one private or share it','goCards()');
+  h+=mrow('The library','What the game may use','goCat()');
+  if(inGame)h+=mrow('Room','The code, and who is connected','goRoom()');
+  h+=mrow('Photos','Yours, encrypted on this device','goPhotos()');
+  h+=mrow('How it works','Five lines','goHow()');
+  h+=mrow('Music: '+(MUTE?'off':'on'),'Night music, by chapter','toggleSound()');
+  if(inGame)h+=mrow('Leave the night','Back to the start','leaveRoom()');
+  h+='</div>';
+  el('wrap').innerHTML=h;
+}
+function mrow(t,l,fn){return '<button class="mrow" onclick="'+(fn||'')+'"><span class="mt">'+esc(t)+'</span><span class="ml">'+esc(l)+'</span></button>'}
+function closeMenu(){PAGE='';render()}
+function goRoom(){PAGE='room';render()}
+function renderRoom(){
+  var s=st(),h='<h1 style="font-size:30px">Room</h1>';
+  if(S.code)h+='<p class="small">They type this in on their device:</p><div class="code">'+esc(S.code)+'</div><p class="small">'+esc(S.status||'')+'</p>';
+  else h+='<p class="small">This night is on one device, so there is no code.</p>';
+  h+='<div class="row"><div class="bcol"><button class="btn" onclick="back()">Back</button><span class="cap">Carry on with the night.</span></div></div>';
+  el('wrap').innerHTML=h;
+}
+function goCat(){PAGE='cat';render()}
+function goCast(){PAGE='cast';render()}
+function themeImg(id,size){
+  return '<div class="timg" style="width:'+size+'px;height:'+Math.round(size*0.66)+'px"><img src="/img/'+esc(id)+'.png" alt="" onload="fitPage()" onerror="imgMissing(this)"><span>Image not in yet</span></div>';
+}
+function imgMissing(el){el.style.display='none';var b=el.parentNode;if(!b)return;b.classList.add('missing');
+ b.style.width='auto';b.style.height='auto';b.style.aspectRatio='auto';b.style.padding='6px 14px';b.style.borderStyle='dashed';setTimeout(fitPage,20)}
+function renderCast(){
+  var s=st(), bodies=(S&&S.bodies)||[], nats=(S&&S.nationalities)||[];
+  function row(label,field,list,cur){
+    var h='<p class="small">'+label+'</p><div class="seg">';
+    list.forEach(function(c){h+='<button class="'+(cur===c.id?'on':'')+'" onclick="act({kind:\'cast\',name:\''+field+'\',id:\''+c.id+'\'})">'+esc(c.title)+'</button>'});
+    return h+'</div>';
+  }
+  el('wrap').innerHTML='<h1 style="font-size:30px">Look</h1>'+
+    '<p class="small" style="max-width:720px">You do not have to choose. Let the game pick the look, the place and who leads.</p>'+
+    '<div class="row"><div class="bcol"><button class="btn gold" onclick="act({kind:\'randomnight\'})">Let the game pick</button><span class="cap">قرار واحد: البرنامج يختار كل حاجة.</span></div></div>'+
+    row('His body',"bodyHost",bodies,s.bodyHost)+row('Her body',"bodyGuest",bodies,s.bodyGuest)+
+    row('His nationality',"natHost",nats,s.natHost)+row('Her nationality',"natGuest",nats,s.natGuest)+
+    '<div class="row"><button class="btn" onclick="back()">Back</button></div>';
+  setTimeout(function(){el('wrap').scrollTop=0},0);
+}
+var CATG='', CATP=0, CATN=7;
+function goCat(g){CATG=(typeof g==='string'?g:'');CATP=0;PAGE='cat';render()}
+function catPage(d){var n=catPages();CATP=Math.min(Math.max(0,CATP+d),Math.max(0,n-1));render()}
+function catItems(){
+  var items=(S&&S.catalogue)||[], plist=(S&&S.positions)||[];
+  if(CATG==='pos')return plist.map(function(p){return {id:p.id,title:p.title,line:p.line,kind:'pos'}});
+  var qs=((S&&S.questions)||[]).filter(function(q){return q.group===CATG}).map(function(q){return {id:'qq-'+q.id,title:q.text,line:'Question',kind:'cat'}});
+  var it=items.filter(function(x){return x.group===CATG}).map(function(x){return {id:x.id,title:x.text,line:TYPE[x.type]+' · '+(x.type==='q'?LVQ:x.type==='c'?LVC:LVA)[x.level],kind:'cat'}});
+  return qs.concat(it);
+}
+function catPages(){return Math.ceil(catItems().length/CATN)}
+function renderCat(){
+  var s=st(), off0=s.off||{};
+  var lim=function(id,label){var on=!!off0[id];
+    return '<button class="chip" style="'+(on?'opacity:.55;text-decoration:line-through':'')+'" onclick="act({kind:\'limit\',id:\''+id+'\',done:'+(on?'false':'true')+'})">'+label+'</button>';};
+  if(!CATG){
+    var groups=(S&&S.catGroups)||[], cat=s.cat||{}, plist=(S&&S.positions)||[];
+    var cards='';
+    groups.forEach(function(g){
+      var n=((S&&S.catalogue)||[]).filter(function(x){return x.group===g.id}).length;
+      var q=((S&&S.questions)||[]).filter(function(x){return x.group===g.id}).length;
+      cards+='<button class="mrow" onclick="goCat(\''+g.id+'\')"><span class="mt">'+esc(g.title)+'</span><span class="ml">'+n+' cards · '+q+' questions</span></button>';
+    });
+    cards+='<button class="mrow" onclick="goCat(\'pos\')"><span class="mt">Positions</span><span class="ml">'+plist.length+'</span></button>';
+    el('wrap').innerHTML='<h1 style="font-size:30px">Library</h1>'+
+      '<p class="small" style="max-width:640px">Tick what the night may use. It only deals from what is ticked, plus the cards you wrote.</p>'+
+      '<div class="row" style="gap:8px">'+lim('acts','No acts')+lim('questions','No questions')+lim('choices','No choices')+lim('hard','Nothing hard')+'</div>'+
+      '<div class="grid2">'+cards+'</div>'+
+      '<div class="links"><a href="#" onclick="act({kind:\'catall\',id:\'all\'});return false">Tick everything</a><span class="dot">·</span><a href="#" onclick="act({kind:\'catall\',id:\'none\'});return false">Clear all</a><span class="dot">·</span><a href="#" onclick="back();return false">Back</a></div>';
+    el('wrap').classList.remove('top');
+    return;
+  }
+  var all=catItems(), pages=Math.max(1,catPages()), page=Math.min(CATP,pages-1);
+  var slice=all.slice(page*CATN,page*CATN+CATN), key=CATG==='pos'?(s.pos||{}):(s.cat||{});
+  var rows='';
+  slice.forEach(function(it){
+    var on=!!key[it.id];
+    rows+='<div class="li" style="cursor:pointer;min-height:58px" onclick="act({kind:\''+it.kind+'\',id:\''+it.id+'\',done:'+(on?'false':'true')+'})"><div style="flex:1" dir="auto"><b>'+(on?'☑':'☐')+'</b> '+esc(it.title)+'<div class="m">'+esc(it.line)+'</div></div></div>';
+  });
+  var title=CATG==='pos'?'Positions':((((S&&S.catGroups)||[]).filter(function(g){return g.id===CATG})[0]||{}).title||'Library');
+  el('wrap').innerHTML='<h1 style="font-size:28px">'+esc(title)+'</h1>'+
+    '<p class="small">'+all.length+' in here · page '+(page+1)+' of '+pages+'</p>'+
+    '<div class="list">'+rows+'</div>'+
+    '<div class="row"><div class="bcol"><button class="btn" onclick="catPage(-1)" '+(page<=0?'disabled':'')+'>Previous</button></div>'+
+    '<div class="bcol"><button class="btn gold" onclick="catPage(1)" '+(page>=pages-1?'disabled':'')+'>Next</button></div></div>'+
+    '<div class="links"><a href="#" onclick="goCat(\'\');return false">All groups</a><span class="dot">·</span><a href="#" onclick="back();return false">Back</a></div>';
+  el('wrap').classList.remove('top');
+}
+function renderThemes(){
+  var s=st(), used=s.usedThemes||[], all=(S&&S.themes)||[];
+  var avail=all.filter(function(t){return used.indexOf(t.id)<0});
+  var h='<h1 style="font-size:30px">Where tonight</h1><p class="small" style="max-width:760px">Pick a place. The place changes the doors and the cards you get.</p>'+
+    '<div class="row"><div class="bcol"><button class="btn gold" onclick="act({kind:\'randomnight\'})">Let the game pick</button><span class="cap">It picks the place, the look and who leads, in one go.</span></div></div>'+
+    '<p class="small">Or pick the place yourselves:</p>'+
+    '<div class="list">';
+  avail.slice(0,80).forEach(function(t){
+    h+='<div class="li" style="cursor:pointer" onclick="act({kind:\'theme\',id:\''+t.id+'\'})">'+themeImg(t.id,96)+'<div style="flex:1"><b>'+esc(t.title)+'</b><div class="m" dir="auto">'+esc(t.line)+'</div></div></div>';
+  });
+  h+='</div>';
+  el('wrap').classList.add('top');
+  el('wrap').innerHTML=h;
+  setTimeout(function(){el('wrap').scrollTop=0},0);
+}
+function leaveRoom(){api('/api/leave',{}).then(function(){PAGE='';toast('Left the room');refresh()})}
+function renderHow(){
+  el('wrap').innerHTML='<h1 style="font-size:34px">How it works</h1>'+
+  '<div class="list" style="max-width:760px">'+
+  '<div class="li"><div><b>1. The cards are yours.</b><div class="m">Each of you writes your own: a question, a choice with your own options, or an act. No ready cards.</div></div></div>'+
+  '<div class="li"><div><b>2. You each pick in secret.</b><div class="m">I lead, I follow, or leave it to luck. Nobody sees the other pick until you both have.</div></div></div>'+
+  '<div class="li"><div><b>3. The game decides.</b><div class="m">One wants to lead and the other wants to follow: settled, no dice. Same pick, or luck: the dice picks who leads tonight.</div></div></div>'+
+  '<div class="li"><div><b>4. The night has chapters.</b><div class="m">It starts quiet and builds. Each door you take opens one chapter and closes another, and leaves a thread.</div></div></div>'+
+  '<div class="li"><div><b>5. It ends on what you did.</b><div class="m">Trust, heat, talking and the threads you left open decide which of the four endings you get.</div></div></div>'+
+  '</div><div class="row"><button class="btn gold" onclick="back()">Back</button></div>';
+}
+function renderCards(){
+  var me=isLocal()?EDITOR:(S&&S.role);
+  var all=((st().cards||[])).filter(function(c){return c.shared||c.by===me}), mine=(S.myCards||[]);
+  var who=isLocal()?'<div class="seg" id="sg-w"><button class="'+(EDITOR==='host'?'on':'')+'" onclick="setWho(\'host\',this)">'+esc(nameOf('host'))+'</button><button class="'+(EDITOR==='guest'?'on':'')+'" onclick="setWho(\'guest\',this)">'+esc(nameOf('guest'))+'</button></div>':'';
+  var h='<h1 style="font-size:32px">Cards</h1><p class="small">Your own words. A question, a choice with your own options, or an act.</p>'+who+
+    '<div class="row"><button class="btn gold" onclick="openEditor(\'\')">New card</button><button class="btn" onclick="back()">Back</button></div>'+
+    '<p class="small">Your cards: '+mine.length+' · all cards: '+all.length+'</p><div class="list">';
+  all.forEach(function(c){
+    var mineCard = isLocal() ? (c.by===EDITOR) : (c.by===S.role);
+    h+='<div class="li"><div style="flex:1" dir="auto">'+esc(c.text)+(c.choices&&c.choices.length?'<div class="m">'+c.choices.map(function(x){return esc(x)}).join(' · ')+'</div>':'')+'<div class="m">'+TYPE[c.type]+' · '+LV[c.level]+' · '+esc(nameOf(c.by))+'</div></div>'+
+      (mineCard?'<button onclick="openEditor(\''+c.id+'\')" title="تعديل" style="color:#e3b578">✎</button><button onclick="delCard(\''+c.id+'\')">×</button>':'')+'</div>';
+  });
+  el('wrap').innerHTML=h+'</div>';
+  setTimeout(function(){el('wrap').scrollTop=0},0);
+}
+function setWho(w,btn){EDITOR=w;var p=el('sg-w');Array.prototype.forEach.call(p.children,function(b){b.classList.remove('on')});btn.classList.add('on')}
+function delCard(id){act({kind:'delcard',id:id,as:isLocal()?EDITOR:''}).then(function(){toast('Deleted')})}
+
+// ---- محرر الكارت ----
+var DRAFT={id:'',type:'q',level:0,text:'',choices:['',''],voice:'',chapter:0,tone:'',shared:false,kink:'sensual',tags:[]};
+var CHAPS=[['0','تمهيد','في أول الليلة، قبل ما الحرارة تطلع.'],['1','تصعيد','في النص، لما الليلة تبقى سخنة.'],['2','ذروة','في أعلى نقطة، لما تكونوا خلاص.'],['3','تنفيس','بعد الذروة، لما تهدوا.'],['4','أثر','في الآخر، وقت الكلام.']];
+var TONES=[['','أي باب','يظهر في أي باب في الفصل ده.'],['near','قرب','لما الباب يبقى قرب وكلام.'],['chal','تحدي','لما الباب يبقى تحدّي.'],['order','أمر','لما الباب يبقى أوامر.'],['confess','اعتراف','لما الباب يبقى اعتراف.'],['fire','نار','لما الباب يبقى نار.'],['deep','قرب عميق','لما الباب يبقى قرب عميق.'],['calm','هدوء','لما الباب يبقى هدوء.']];
+function draftKey(){return 'crave_draft_v1_'+((isLocal()?EDITOR:(S&&S.role)||'host'))}
+function saveDraft(){try{localStorage.setItem(draftKey(),JSON.stringify(DRAFT))}catch(e){}}
+function loadDraft(){try{var d=JSON.parse(localStorage.getItem(draftKey())||'null');if(d&&typeof d.text==='string')return d}catch(e){}return null}
+function clearDraft(){try{localStorage.removeItem(draftKey())}catch(e){}}
+function openEditor(id){
+  var c=null;
+  if(id){var all=st().cards||[];for(var i=0;i<all.length;i++){if(all[i].id===id)c=all[i]}}
+  if(c){DRAFT={id:id,type:c.type,level:c.level,text:c.text,choices:(c.choices&&c.choices.length?c.choices.slice():['','']),voice:(c.voice||''),chapter:(c.chapter||0),tone:(c.tone||''),shared:!!c.shared,kink:(c.kink||'sensual'),tags:(c.tags||[]).slice()}}
+  else{
+    var d=loadDraft();
+    if(d){DRAFT=d;toast('Brought back what you were writing')}
+    else DRAFT={id:'',type:'q',level:0,text:'',choices:['',''],voice:'',chapter:0,tone:'',shared:false};
+  }
+  PAGE='edit';renderEditor();
+}
+var TAGS=['hands-behind','hands-overhead','kneeling','standing','face-down','bent','cannot-see','timed','alone','watched','talking','silent','slow','fast','held','visible','asking','counting','risk','hidden','aftercare','hard-end','quiet-end'];
+function setKink(id){DRAFT.kink=id;renderEditor()}
+function toggleTag(t){DRAFT.tags=DRAFT.tags||[];var i=DRAFT.tags.indexOf(t);if(i>=0)DRAFT.tags.splice(i,1);else DRAFT.tags.push(t);renderEditor()}
+var TAGS=[
+ ['hands-behind','hands tied behind'],['hands-overhead','hands above the head'],['kneeling','on their knees'],
+ ['standing','standing up'],['face-down','face down'],['bent','bent over something'],['cannot-see','cannot see'],
+ ['timed','a set time'],['alone','left alone'],['watched','being watched'],['talking','talking'],['silent','no talking'],
+ ['slow','slow'],['fast','fast'],['held','held still'],['visible','seen'],['asking','has to ask'],['counting','counting out loud'],
+ ['risk','somewhere risky'],['hidden','worn under clothes'],['aftercare','the quiet after'],['hard-end','ends hard'],['quiet-end','ends quietly']
+];
+function setKink(id){DRAFT.kink=id;renderEditor()}
+function toggleTag(t){DRAFT.tags=DRAFT.tags||[];var i=DRAFT.tags.indexOf(t);if(i>=0)DRAFT.tags.splice(i,1);else DRAFT.tags.push(t);renderEditor()}
+function toggleMore(){DRAFT.more=!DRAFT.more;renderEditor()}
+function renderEditor(){
+  var TY=[['q','Question','You ask it, they answer.'],['c','Choice','You give options, they pick.'],['a','Act','You tell them to do something.']];
+  var types=(S&&S.types)||[];
+  var lv=DRAFT.type==='q'?['Light','Personal','Raw']:(DRAFT.type==='c'?['Mild','Bold','Explicit']:['A touch or a word','A clear order','The sex itself']);
+  var h='<h1 style="font-size:30px">'+(DRAFT.id?'Edit the card':'A new card')+'</h1>'+
+    '<div class="row">'+TY.map(function(t){return '<div class="bcol"><button class="btn'+(DRAFT.type===t[0]?' gold':'')+'" onclick="setType(\''+t[0]+'\')">'+t[1]+'</button><span class="cap">'+t[2]+'</span></div>'}).join('')+'</div>'+
+    '<textarea id="ed-text" dir="auto" rows="3" style="width:min(860px,94vw);font-size:22px" placeholder="Write it the way you would say it out loud." oninput="onText(this.value)">'+esc(DRAFT.text)+'</textarea>';
+  if(DRAFT.type==='c'){
+    h+='<p class="small">Your options:</p><div class="list" id="choices">';
+    DRAFT.choices.forEach(function(ch,i){
+      h+='<div class="li"><input dir="auto" style="flex:1;font-size:20px" value="'+esc(ch)+'" oninput="onChoice('+i+',this.value)" placeholder="Option '+(i+1)+'"><button onclick="dropChoice('+i+')">x</button></div>';
+    });
+    h+='</div><div class="row"><button class="btn" onclick="addChoice()">+ Option</button></div>';
+  }
+  h+='<div class="row"><div class="bcol"><button class="btn gold" onclick="saveCard()">Save the card</button><span class="cap">It goes in your library.</span></div>'+
+     '<div class="bcol"><button class="btn" onclick="toggleMore()">'+(DRAFT.more?'Hide the details':'More details')+'</button><span class="cap">'+(DRAFT.more?'Just the text and the type.':'The kind, the tags, how far it goes, and who sees it.')+'</span></div>'+
+     '<div class="bcol"><button class="btn" onclick="cancelEditor()">Back</button><span class="cap">Nothing saved.</span></div></div>';
+  if(DRAFT.more){
+    h+='<p class="small">What kind of card this is:</p><select onchange="setKink(this.value)" style="font-size:19px;padding:10px 14px;max-width:420px;background:rgba(255,255,255,.06);color:var(--cream);border:1px solid var(--line);border-radius:12px">'+
+       types.map(function(t){return '<option value="'+t.id+'"'+(DRAFT.kink===t.id?' selected':'')+'>'+esc(t.title)+'</option>'}).join('')+'</select>'+
+       '<p class="small" style="max-width:640px">'+esc(((types.filter(function(t){return t.id===DRAFT.kink})[0])||{}).line||'')+'</p>'+
+       '<p class="small">What has to be true for this card to fit:</p><div class="row" style="gap:6px;max-width:900px">'+
+       TAGS.map(function(t){var on=(DRAFT.tags||[]).indexOf(t[0])>=0;
+         return '<button class="chip" style="'+(on?'background:rgba(227,181,120,.3);border-color:#e3b578':'')+'" onclick="toggleTag(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'+
+       '<p class="small">How far it goes:</p><div class="seg">'+lv.map(function(t,i){
+         return '<button class="'+(DRAFT.level===i?'on':'')+'" onclick="setLevel('+i+')">'+t+'</button>'}).join('')+'</div>'+
+       '<p class="small">Whose card:</p><div class="seg">'+
+       '<button class="'+(DRAFT.shared?'':'on')+'" onclick="setShared(false)">Mine only</button>'+
+       '<button class="'+(DRAFT.shared?'on':'')+'" onclick="setShared(true)">Shared</button></div>'+
+       '<p class="small">'+esc(DRAFT.shared?'Both of you can be dealt it.':'Only you can be dealt it, and only you can open it.')+'</p>';
+  }
+  el('wrap').innerHTML=h;
+  el('wrap').classList.add('top');
+  el('wrap').scrollTop=0;
+}
+function saveCard(){
+  var txt=(DRAFT.text||'').trim();
+  if(txt.length<3){toast('Write the card first');return Promise.resolve({ok:false})}
+  var chs=DRAFT.type==='c'?DRAFT.choices.map(function(x){return x.trim()}).filter(function(x){return x.length>0}):[];
+  if(DRAFT.type==='c'&&chs.length<2){toast('A choice needs two options at least');return Promise.resolve({ok:false})}
+  var as=isLocal()?(EDITOR||'host'):'';
+  var body={kind:'cards',as:as,cards:[{text:txt,type:DRAFT.type,level:DRAFT.level,choices:chs,chapter:0,tone:'',shared:!!DRAFT.shared,kink:DRAFT.kink||'sensual',tags:DRAFT.tags||[]}]};
+  return act(body).then(function(r){if(r&&r.ok){clearDraft();PAGE='cards';toast('Saved');render()}return r});
+}
+function cancelEditor(){saveDraft();PAGE='cards';render()}
+el('btn-menu').onclick=function(){goMenu()};
+el('btn-back').onclick=function(){back()};
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  if(PAGE==='edit'){cancelEditor();return}
+  if(PAGE){back();return}
+});
+function connect(){
+  var es=new EventSource('/api/stream');
+  es.onmessage=function(e){try{S=JSON.parse(e.data);render()}catch(err){}};
+  es.onerror=function(){es.close();setTimeout(connect,1500)};
+}
+fetch('/api/state').then(function(r){return r.json()}).then(function(j){S=j;render();connect()});
+</script></body></html>
