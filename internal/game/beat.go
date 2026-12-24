@@ -83,10 +83,15 @@ func (s *State) BeatOptions() BeatOptions {
 	var out BeatOptions
 	open := s.openTypes()
 	r := rand.New(rand.NewSource(time.Now().UnixNano()))
-	// three kinds to choose from, or chance
-	for i := 0; i < 3 && len(open) > 0; i++ {
+	// تلات أنواع مختلفة، من غير تكرار
+	seen := map[string]bool{}
+	for i := 0; i < 40 && len(out.Kinds) < 3 && len(open) > 0; i++ {
 		id := open[r.Intn(len(open))]
+		if seen[id] {
+			continue
+		}
 		if t, ok := cards.TypeByID(id); ok {
+			seen[id] = true
 			out.Kinds = append(out.Kinds, Opt{ID: t.ID, Title: arType(t.ID, t.Title), Line: t.Line})
 		}
 	}
@@ -94,8 +99,13 @@ func (s *State) BeatOptions() BeatOptions {
 	for _, ph := range fam {
 		out.Scenes = append(out.Scenes, Opt{ID: ph, Title: ph})
 	}
-	for i := 0; i < 3 && len(Themes) > 0; i++ {
+	seenP := map[string]bool{}
+	for i := 0; i < 60 && len(out.Places) < 3; i++ {
 		th := Themes[r.Intn(len(Themes))]
+		if seenP[th.ID] {
+			continue
+		}
+		seenP[th.ID] = true
 		out.Places = append(out.Places, Opt{ID: th.ID, Title: arTheme(th.ID, th.Title)})
 	}
 	return out
@@ -189,6 +199,8 @@ func (s *State) pickBeatText(kind string, level int, r *rand.Rand) (string, stri
 		if c.Kink != "" && c.Kink != kind {
 			continue
 		}
+		// كارت من غير نوع بيتناسب مع أي كارت
+
 		if used[c.ID] {
 			continue
 		}
