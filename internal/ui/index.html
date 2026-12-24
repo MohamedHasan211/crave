@@ -278,7 +278,7 @@ function renderTypes(){
 function renderShape(){
   var s=st(), h='<h1 style="font-size:34px">What kind of night?</h1>'+
   '<p class="small">This sets the pace. It is not a length and nothing is timed.</p><div class="row">'+
-  '<div class="bcol"><button class="btn gold" onclick="act({kind:\'shape\',id:\'fuse\'})">Hot from the first card '+ICON.flame+'</button><span class="cap">No warm-up at all. Acts, straight away.</span></div>'+
+  '<div class="bcol"><button class="btn gold" onclick="act({kind:\'shape\',id:\'fuse\'})">Hot from the first card '+ICON.flame+'</button><span class="cap">Acts from the first card, nothing to warm up.</span></div>'+
   '<div class="bcol"><button class="btn gold" onclick="act({kind:\'shape\',id:\'slow\'})">Slow</button><span class="cap">Quiet cards first. The hot ones have to be earned.</span></div>'+
   '<div class="bcol"><button class="btn gold" onclick="act({kind:\'shape\',id:\'talk\'})">Talk only '+ICON.talk+'</button><span class="cap">Questions and words. No acts dealt tonight.</span></div>'+
   '<div class="bcol"><button class="btn" onclick="act({kind:\'shape\',id:\'dice\'})">Let the dice pick '+ICON.dice+'</button><span class="cap">Any of the six kinds of night.</span></div>'+
@@ -299,7 +299,7 @@ function renderLimits(){
 function renderStart(){
   var v=(S&&S.version)?S.version:'';
   el('wrap').innerHTML='<h1>CRAVE</h1>'+
-  '<p class="small">Every card is written by the two of you. Nothing comes ready-made.</p>'+
+  '<p class="small">The night is drawn, not chosen. Neither of you picks what comes next.</p>'+
   '<div class="row names">'+
     '<input id="n1" placeholder="Your name" dir="auto" maxlength="16">'+
     '<input id="n2" placeholder="Their name" dir="auto" maxlength="16">'+
@@ -348,8 +348,8 @@ function renderLength(){
   }
   h+='<p class="small">Pick the length. Not a setting, one decision now.</p>'+
     '<div class="row">'+
-    '<div class="bcol"><button class="btn gold" onclick="act({kind:\'length\',id:\'short\'})">Short night</button><span class="cap">Three chapters, about half an hour.</span></div>'+
-    '<div class="bcol"><button class="btn" onclick="act({kind:\'length\',id:\'full\'})">Full night</button><span class="cap">Five chapters, about an hour and a quarter, with a quiet chapter in the middle.</span></div>'+
+    '<div class="bcol"><button class="btn gold" onclick="act({kind:\'length\',id:\'short\'})">Short night</button><span class="cap">A short night: a few cards and out.</span></div>'+
+    '<div class="bcol"><button class="btn" onclick="act({kind:\'length\',id:\'full\'})">Full night</button><span class="cap">A long night: more cards, more room to change your mind.</span></div>'+
     '</div>'+
     '<div class="row"><div class="bcol"><button class="btn" onclick="goCards()">Your cards ('+have+')</button><span class="cap">Add or edit before you start.</span></div></div>';
   if(isLocal())h+=whoSwitch();
@@ -382,7 +382,7 @@ function renderMap(){
   h+='<h1 style="font-size:30px">'+esc(s.chapterTitle||'')+'</h1>'+
      '<p class="small" style="max-width:760px">'+esc(s.counters||'')+'</p>';
   if(s.intentNote)h+='<p class="small" style="color:#e8bd85">'+esc(s.intentNote)+(s.dice>0?' · dice '+s.dice:'')+'</p>';
-  h+='<p class="small">Two doors. The door you take opens the next chapter, and leaves a thread.</p><div class="row">';
+  h+='<p class="small">Two ways through. The one you take opens the next part, and leaves a thread.</p><div class="row">';
   (s.doors||[]).forEach(function(d){
     h+='<div class="bcol"><button class="btn gold" onclick="act({kind:\'door\',id:\''+d.id+'\'})">'+esc(d.title)+'</button><span class="cap">'+esc(d.line)+'</span></div>';
   });
@@ -393,7 +393,7 @@ function renderMap(){
 // ---- ٤. الكارت ----
 function renderCard(){
   var s=st(), m=isMaster(), c=s.pick, step=stageOf(c||{});
-  if(!c){el('wrap').innerHTML='<p class="small">No card in this door.</p>';return}
+  if(!c){el('wrap').innerHTML='<p class="small">Nothing to deal from.</p>';return}
   var tags='<div class="tags"><span class="tag">'+TYPE[c.type]+'</span><span class="tag">'+(c.type==='q'?LVQ:c.type==='c'?LVC:LVA)[c.level]+'</span></div>';
   if(step===0){
     el('wrap').innerHTML='<div class="card">'+tags+'<p class="title0" dir="auto">'+esc(c.title||c.text)+'</p></div><div class="sil"></div>';
@@ -428,9 +428,9 @@ function renderCard(){
 function renderThread(){
   var s=st(), t=(s.threads||[])[(s.threads||[]).length-1]||{label:''}, h='';
   h+='<h1 style="font-size:28px">A thread is open</h1><p class="small" style="max-width:700px" dir="auto">'+esc(t.label)+'</p>'+
-     '<p class="small">Close it now, or leave it for the next chapter?</p><div class="row">'+
+     '<p class="small">Close it now, or leave it open for later?</p><div class="row">'+
      '<div class="bcol"><button class="btn gold" onclick="act({kind:\'thread\',id:\'close\'})">Close it now</button><span class="cap">You talk about it, and trust goes up.</span></div>'+
-     '<div class="bcol"><button class="btn" onclick="act({kind:\'thread\',id:\'leave\'})">Leave it</button><span class="cap">It stays hanging, and it changes the ending if it stays open.</span></div>'+
+     '<div class="bcol"><button class="btn" onclick="act({kind:\'thread\',id:\'leave\'})">Leave it</button><span class="cap">It stays hanging, and it comes back later in the night.</span></div>'+
      '</div>'+
      '<p class="small">Or write your own thread:</p><div class="row"><input id="thr" dir="auto" placeholder="Write the thread…" style="width:min(420px,90vw)"><button class="btn" onclick="addThread()">Add the thread</button></div>';
   el('wrap').innerHTML=h;
@@ -447,7 +447,7 @@ function cardText(id){
 }
 function renderEnd(){
   var s=st();
-  el('wrap').innerHTML='<h1 style="font-size:38px">'+esc(s.endingTitle||'The night is over')+'</h1>'+
+  el('wrap').innerHTML='<h1 style="font-size:38px">'+esc(s.endingTitle||'That is the night')+'</h1>'+
     '<p class="small" style="max-width:720px">'+esc(s.endingLine||'')+'</p>'+
     '<p class="small" style="max-width:760px">'+esc(s.counters||'')+'</p>'+
     '<div class="row"><div class="bcol"><button class="btn gold" onclick="act({kind:\'reset\'})">New night</button><span class="cap">Back to the start, your cards stay.</span></div></div>';
@@ -477,7 +477,7 @@ function renderMenu(){
   if(inGame)h+=mrow('Room','The code, and who is connected','goRoom()');
   h+=mrow('Photos','Yours, encrypted on this device','goPhotos()');
   h+=mrow('How it works','Five lines','goHow()');
-  h+=mrow('Music: '+(MUTE?'off':'on'),'Night music, by chapter','toggleSound()');
+  h+=mrow('Music: '+(MUTE?'off':'on'),'Music under the night, on or off','toggleSound()');
   if(inGame)h+=mrow('Leave the night','Back to the start','leaveRoom()');
   h+='</div>';
   el('wrap').innerHTML=h;
@@ -581,11 +581,11 @@ function leaveRoom(){api('/api/leave',{}).then(function(){PAGE='';toast('Left th
 function renderHow(){
   el('wrap').innerHTML='<h1 style="font-size:34px">How it works</h1>'+
   '<div class="list" style="max-width:760px">'+
-  '<div class="li"><div><b>1. The cards are yours.</b><div class="m">Each of you writes your own: a question, a choice with your own options, or an act. No ready cards.</div></div></div>'+
-  '<div class="li"><div><b>2. You each pick in secret.</b><div class="m">I lead, I follow, or leave it to luck. Nobody sees the other pick until you both have.</div></div></div>'+
-  '<div class="li"><div><b>3. The game decides.</b><div class="m">One wants to lead and the other wants to follow: settled, no dice. Same pick, or luck: the dice picks who leads tonight.</div></div></div>'+
-  '<div class="li"><div><b>4. The night has chapters.</b><div class="m">It starts quiet and builds. Each door you take opens one chapter and closes another, and leaves a thread.</div></div></div>'+
-  '<div class="li"><div><b>5. It ends on what you did.</b><div class="m">Trust, heat, talking and the threads you left open decide which of the four endings you get.</div></div></div>'+
+  '<div class="li"><div><b>1. The cards are yours first.</b><div class="m">Each of you writes your own: a question, a choice with your own options, or an act. Your cards are dealt before the built-in ones.</div></div></div>'+
+  '<div class="li"><div><b>2. One of you leads.</b><div class="m">Take the night, hand it over, or let the dice pick. One tap, and it is settled.</div></div></div>'+
+  '<div class="li"><div><b>3. Two buttons, every card.</b><div class="m">We did it, or we passed. Either is an answer, and either way the next card comes.</div></div></div>'+
+  '<div class="li"><div><b>4. The night is drawn around your cards.</b><div class="m">A kind of play, a scene, a place and a pace, all picked for you. The cards come one at a time, and no card comes twice in the same night.</div></div></div>'+
+  '<div class="li"><div><b>5. You stop it, it does not stop you.</b><div class="m">Either of you can stop the night at any point. It is saved as it goes, so closing the app brings you back to the same card.</div></div></div>'+
   '</div><div class="row"><button class="btn gold" onclick="back()">Back</button></div>';
 }
 function renderCards(){
