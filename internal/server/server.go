@@ -186,7 +186,7 @@ func (a *App) push() {
 		"mode": a.Mode, "role": a.Role, "code": a.Code, "status": a.Status,
 		"state": a.visible(), "myCards": a.MyCards, "logPath": a.logPath,
 		"hasSaved": a.HasSaved(), "photos": a.loadPhotos(),
-		"catalogue": cards.Catalogue, "catGroups": cards.CatGroups, "themes": game.Themes, "types": cards.Types, "bodies": cards.Bodies, "nationalities": cards.Nationalities, "positions": cards.Positions, "questions": cards.Questions,
+		"catalogue": cards.Catalogue, "catGroups": cards.CatGroups, "beatOpts": a.beatOpts(), "themes": game.Themes, "types": cards.Types, "bodies": cards.Bodies, "nationalities": cards.Nationalities, "positions": cards.Positions, "questions": cards.Questions,
 	})
 	subs := make([]chan []byte, 0, len(a.subs))
 	for ch := range a.subs {
@@ -654,6 +654,13 @@ func (a *App) Act(act game.Action) error {
 	return cl.Send(map[string]any{"t": "act", "a": act})
 }
 
+func (a *App) beatOpts() game.BeatOptions {
+	if a.State == nil || a.State.Phase != game.PhTurn {
+		return game.BeatOptions{}
+	}
+	return a.State.BeatOptions()
+}
+
 func (a *App) snapshot() []byte {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -661,7 +668,7 @@ func (a *App) snapshot() []byte {
 		"mode": a.Mode, "role": a.Role, "code": a.Code, "status": a.Status,
 		"state": a.visible(), "myCards": a.MyCards, "logPath": a.logPath,
 		"hasSaved": a.HasSaved(), "photos": a.loadPhotos(),
-		"version": BuildVersion, "catalogue": cards.Catalogue, "catGroups": cards.CatGroups,
+		"version": BuildVersion, "catalogue": cards.Catalogue, "catGroups": cards.CatGroups, "beatOpts": a.beatOpts(),
 		"themes": game.Themes, "types": cards.Types, "bodies": cards.Bodies, "nationalities": cards.Nationalities, "positions": cards.Positions,
 	})
 	return b

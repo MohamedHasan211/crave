@@ -36,6 +36,11 @@ type State struct {
 	Subs              []string          `json:"subs"`
 	StopNote          string            `json:"stopNote"`
 	LastCard          string            `json:"lastCard"`
+	Rung              int               `json:"rung"`
+	Cost              int               `json:"cost"`
+	Skips             int               `json:"skips"`
+	Leader            string            `json:"leader"`
+	BeatCard          *Beat             `json:"beatCard,omitempty"`
 	Names             map[string]string `json:"names"`
 	Master            string            `json:"master"`
 	Dice              int               `json:"dice"`

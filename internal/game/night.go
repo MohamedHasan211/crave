@@ -543,6 +543,45 @@ func (s *State) countersLine() string {
 // ApplyNight: المسار الجديد. بيرجع true لو الأمر اتعالج هنا.
 func (s *State) ApplyNight(actor string, a Action) (bool, error) {
 	switch a.Kind {
+	case "startbeat":
+		leader := a.As
+		if leader != "host" && leader != "guest" {
+			if int(time.Now().UnixNano())%2 == 0 {
+				leader = "host"
+			} else {
+				leader = "guest"
+			}
+		}
+		s.StartBeatNight(leader)
+		return true, nil
+	case "beat":
+		switch a.ID {
+		case "deal":
+			var kind, scene, place string
+			if len(a.Choices) > 0 {
+				kind = a.Choices[0]
+			}
+			if len(a.Choices) > 1 {
+				scene = a.Choices[1]
+			}
+			if len(a.Choices) > 2 {
+				place = a.Choices[2]
+			}
+			s.DealBeat(kind, scene, place)
+			return true, nil
+		case "open":
+			if s.Phase == PhReveal {
+				s.Phase = PhOpen
+			}
+			return true, nil
+		case "done":
+			s.BeatVerdict(true)
+			return true, nil
+		case "skip":
+			s.BeatVerdict(false)
+			return true, nil
+		}
+		return true, nil
 	case "length":
 		if s.Length != "" {
 			return true, errors.New("The length is already set")
