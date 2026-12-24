@@ -119,6 +119,10 @@ padding:10px 18px;border-radius:12px;font-size:16px;opacity:0;transition:.2s;poi
 .card{animation:cardin .5s cubic-bezier(.2,.7,.3,1) both}
 @keyframes cardin{from{opacity:0;transform:scale(.97) translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){#wrap>*,.list .li,.card{animation:none}}
+
+.card.hasbg{position:relative;overflow:hidden}
+.card.hasbg .bgart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;z-index:0}
+.card.hasbg .cin{position:relative;z-index:1}
 </style></head><body><div id="app">
 <div class="off hide" id="off">Connection dropped. Trying again… <button onclick="switchLocal()">Keep playing on this device</button></div>
 <div class="bar hide" id="bar">
@@ -320,7 +324,7 @@ function renderLimits(){
 function renderStart(){
   var v=(S&&S.version)?S.version:'';
   el('wrap').innerHTML='<h1>CRAVE</h1>'+
-  '<p class="small">The night is drawn, not chosen. Neither of you picks what comes next.</p>'+
+  '<p class="small">You pick the card. It gets harder as the night goes.</p>'+
   '<div class="row names">'+
     '<input id="n1" placeholder="Your name" dir="auto" maxlength="16">'+
     '<input id="n2" placeholder="Their name" dir="auto" maxlength="16">'+
@@ -352,8 +356,6 @@ function startLocal(){api('/api/local',{n1:(el('n1')||{}).value||'Him',n2:(el('n
 function resumeLast(){api('/api/resume',{}).then(function(r){if(!r.ok)toast(r.error);else toast('Resumed: '+r.code)})}
 function switchLocal(){api('/api/local',{mode:'switch'}).then(function(){toast('You are both on this device now')})}
 function intentOf(p){var i=(st().intent||{})[p];return i||''}
-function whoSwitch(){return '<div class="seg" id="sg-v"><button class="'+(VIEWAS==='host'?'on':'')+'" onclick="setView(\'host\',this)">As '+esc(nameOf('host'))+'</button><button class="'+(VIEWAS==='guest'?'on':'')+'" onclick="setView(\'guest\',this)">As '+esc(nameOf('guest'))+'</button></div>'}
-function intentOf(p){var i=(st().intent||{})[p];return i||''}
 function whoSwitch(){return '<div class="seg" id="sg-v"><button class="'+(VIEWAS==='host'?'on':'')+'" onclick="setView(\'host\',this)">as '+esc(nameOf('host'))+'</button><button class="'+(VIEWAS==='guest'?'on':'')+'" onclick="setView(\'guest\',this)">as '+esc(nameOf('guest'))+'</button></div>'}
 function me(){return isLocal()?VIEWAS:(S&&S.role)||'host'}
 
@@ -361,6 +363,14 @@ function me(){return isLocal()?VIEWAS:(S&&S.role)||'host'}
 // ---- the night: build a beat, turn the card, decide ----
 var PICK={kind:'',scene:'',place:''};
 function nameOf2(p){var n=(st().names||{})[p];return n||(p==='host'?'Him':'Her')}
+function iso(n){return '\u200f'+n+'\u200f'}
+function beatWhere(b){
+  var parts=[];
+  if(b.placeT)parts.push(b.placeT);
+  if(b.scene)parts.push(b.scene);
+  parts.push('من '+iso(nameOf2(b.actor||'host'))+' إلى '+iso(nameOf2(b.target||'guest')));
+  return parts.join(' · ');
+}
 function renderTurn(){
   var s=st(), o=(S&&S.beatOpts)||{}, leader=s.leader||'host';
   function row(title,key,list){
@@ -371,11 +381,17 @@ function renderTurn(){
     var rnd=PICK[key]===''?'<span class="chip on">Chance</span>':'<button class="chip" onclick="pickOne(\''+key+'\',\'\')">Chance</button>';
     return '<div class="pickrow"><span class="ptitle">'+title+'</span><div class="row" style="gap:8px">'+chips+rnd+'</div></div>';
   }
-  el('wrap').innerHTML='<h1 style="font-size:32px">Card '+(s.rung||1)+'</h1>'+
-    '<p class="small">'+esc(nameOf2(leader))+' picks. Leave a row on Chance and the game decides it.</p>'+
+  var rung=s.rung||1;
+  el('wrap').innerHTML='<h1 style="font-size:32px">Card '+rung+'</h1>'+
+    '<p class="small">'+esc(nameOf2(leader))+' picks this one. Any row left on Chance is picked for you.</p>'+
     '<div class="pickbox">'+row('What kind','kind',o.kinds)+row('The scene','scene',o.scenes)+row('Where','place',o.places)+'</div>'+
     '<div class="row"><div class="bcol"><button class="btn gold" onclick="dealBeat()">Deal the card</button>'+
-    '<span class="cap">One card. Both of you see it.</span></div></div>';
+    '<span class="cap">'+ladderLine(rung)+'</span></div></div>';
+}
+function ladderLine(rung){
+  if(rung>=9)return 'Card '+rung+'. The night is as far as it goes.';
+  if(rung>=5)return 'Card '+rung+'. The night is warm now, and it keeps going up.';
+  return 'Card '+rung+'. It gets a step harder after every card.';
 }
 function pickOne(key,val){PICK[key]=val;render()}
 function dealBeat(){act({kind:'beat',id:'deal',choices:[PICK.kind,PICK.scene,PICK.place]});PICK={kind:'',scene:'',place:''}}
@@ -384,14 +400,15 @@ function renderReveal(){
   el('wrap').innerHTML='<p class="small">Card '+(b.rung||1)+'</p>'+
     '<div class="card"><p class="title0" dir="auto">'+esc(b.title||'')+'</p></div>'+
     '<div class="row"><div class="bcol"><button class="btn gold" onclick="act({kind:\'beat\',id:\'open\'})">Open it</button>'+
-    '<span class="cap">See what it says.</span></div></div>';
+    '<span class="cap">Read it out loud.</span></div></div>';
 }
 function renderOpen(){
   var s=st(), b=s.beatCard||{};
+  var bg=b.place?'<img class="bgart" src="/img/'+esc(b.place)+'.png" alt="" onerror="this.remove()">':'';
   el('wrap').innerHTML='<p class="small">Card '+(b.rung||1)+'</p>'+
-    '<div class="card"><p class="title0" dir="auto">'+esc(b.title||'')+'</p>'+
+    '<div class="card hasbg">'+bg+'<div class="cin"><p class="title0" dir="auto">'+esc(b.title||'')+'</p>'+
     '<p dir="auto" style="margin-top:16px">'+esc(b.line||b.text||'')+'</p>'+
-    '<p class="small" style="margin-top:14px">'+esc(b.placeT||'')+(b.scene?' · '+esc(b.scene):'')+' · '+esc(nameOf2(b.actor||'host'))+' to '+esc(nameOf2(b.target||'guest'))+'</p></div>'+
+    '<p class="small" style="margin-top:14px" dir="auto">'+esc(beatWhere(b))+'</p></div></div>'+
     '<div class="row"><div class="bcol"><button class="btn done" onclick="act({kind:\'beat\',id:\'done\'})">We did it</button>'+
     '<span class="cap">The night goes up a step.</span></div>'+
     '<div class="bcol"><button class="btn" onclick="act({kind:\'beat\',id:\'skip\'})">Skip</button>'+
@@ -408,10 +425,10 @@ function renderLength(){
     if(isLocal())h+=whoSwitch();
     el('wrap').innerHTML=h;return;
   }
-  h+='<p class="small">Pick the length. Not a setting, one decision now.</p>'+
+  h+='<p class="small">How long tonight?</p>'+
     '<div class="row">'+
-    '<div class="bcol"><button class="btn gold" onclick="act({kind:\'length\',id:\'short\'})">Short night</button><span class="cap">A short night: a few cards and out.</span></div>'+
-    '<div class="bcol"><button class="btn" onclick="act({kind:\'length\',id:\'full\'})">Full night</button><span class="cap">A long night: more cards, more room to change your mind.</span></div>'+
+    '<div class="bcol"><button class="btn gold" onclick="act({kind:\'length\',id:\'short\'})">Short night</button><span class="cap">A few cards, then out.</span></div>'+
+    '<div class="bcol"><button class="btn" onclick="act({kind:\'length\',id:\'full\'})">Full night</button><span class="cap">More cards, and no rush.</span></div>'+
     '</div>'+
     '<div class="row"><div class="bcol"><button class="btn" onclick="goCards()">Your cards ('+have+')</button><span class="cap">Add or edit before you start.</span></div></div>';
   if(isLocal())h+=whoSwitch();
@@ -481,7 +498,7 @@ function renderCard(){
     h+='<div class="row"><div class="bcol"><button class="btn done" onclick="doVerdict(1)">'+w[0]+'</button><span class="cap">'+w[1]+'</span></div>'+
        '<div class="bcol"><button class="btn" onclick="doVerdict(0)">'+w[2]+'</button><span class="cap">'+w[3]+'</span></div></div>';
   } else {
-    h+='<p class="small">'+esc(nameOf(s.master))+' reads this one and decides. '+esc(nameOf(s.master==='host'?'guest':'host'))+' gets a card of their own next.</p>';
+    h+='<p class="small">'+esc(nameOf(s.master))+' reads this one out loud.</p>';
   }
   el('wrap').innerHTML=h;
 }
@@ -531,7 +548,6 @@ function goCards(){PAGE='cards';render()}
 function goPhotos(){PAGE='photos';render()}
 function goHow(){PAGE='how';render()}
 function goMenu(){PAGE='menu';render()}
-function goPhotos(){PAGE='photos';render()}
 function renderPhotos(){
   var ps=(S&&S.photos)||[], h='<h1 style="font-size:30px">Photos</h1>'+
     '<p class="small" style="max-width:620px">Yours, kept on this device and encrypted. Nothing here leaves it.</p>';
@@ -582,10 +598,9 @@ function renderRoom(){
 function goCat(){PAGE='cat';render()}
 function goCast(){PAGE='cast';render()}
 function themeImg(id,size){
-  return '<div class="timg" style="width:'+size+'px;height:'+Math.round(size*0.66)+'px"><img src="/img/'+esc(id)+'.png" alt="" onload="fitPage()" onerror="imgMissing(this)"><span>Image not in yet</span></div>';
+  return '<div class="timg" style="width:'+size+'px;height:'+Math.round(size*0.66)+'px"><img src="/img/'+esc(id)+'.png" alt="" onload="fitPage()" onerror="imgMissing(this)"></div>';
 }
-function imgMissing(el){el.style.display='none';var b=el.parentNode;if(!b)return;b.classList.add('missing');
- b.style.width='auto';b.style.height='auto';b.style.aspectRatio='auto';b.style.padding='6px 14px';b.style.borderStyle='dashed';setTimeout(fitPage,20)}
+function imgMissing(el){var b=el.parentNode;if(b&&b.parentNode)b.parentNode.removeChild(b);setTimeout(fitPage,20)}
 function renderCast(){
   var s=st(), bodies=(S&&S.bodies)||[], nats=(S&&S.nationalities)||[];
   function row(label,field,list,cur){
@@ -668,11 +683,11 @@ function leaveRoom(){api('/api/leave',{}).then(function(){PAGE='';toast('Left th
 function renderHow(){
   el('wrap').innerHTML='<h1 style="font-size:34px">How it works</h1>'+
   '<div class="list" style="max-width:760px">'+
-  '<div class="li"><div><b>1. The cards are yours first.</b><div class="m">Each of you writes your own: a question, a choice with your own options, or an act. Your cards are dealt before the built-in ones.</div></div></div>'+
-  '<div class="li"><div><b>2. One of you leads.</b><div class="m">Take the night, hand it over, or let the dice pick. One tap, and it is settled.</div></div></div>'+
-  '<div class="li"><div><b>3. Two buttons, every card.</b><div class="m">We did it, or we passed. Either is an answer, and either way the next card comes.</div></div></div>'+
-  '<div class="li"><div><b>4. The night is drawn around your cards.</b><div class="m">A kind of play, a scene, a place and a pace, all picked for you. The cards come one at a time, and no card comes twice in the same night.</div></div></div>'+
-  '<div class="li"><div><b>5. You stop it, it does not stop you.</b><div class="m">Either of you can stop the night at any point. It is saved as it goes, so closing the app brings you back to the same card.</div></div></div>'+
+  '<div class="li"><div><b>1. You write the cards.</b><div class="m">Each of you writes their own, in your own words. Yours are dealt before the built-in ones.</div></div></div>'+
+  '<div class="li"><div><b>2. One of you picks the next card.</b><div class="m">What kind, what scene, where. Leave any row on Chance and the game picks it.</div></div></div>'+
+  '<div class="li"><div><b>3. The card turns twice.</b><div class="m">You see the title first. Open it when you want the rest, and read it out loud.</div></div></div>'+
+  '<div class="li"><div><b>4. Two buttons on every card.</b><div class="m">We did it, or Skip. Skipping costs: the next card comes one step harder.</div></div></div>'+
+  '<div class="li"><div><b>5. The night goes up by itself.</b><div class="m">Every card raises it a step. It saves as you go, so closing the app brings you back to the same card.</div></div></div>'+
   '</div><div class="row"><button class="btn gold" onclick="back()">Back</button></div>';
 }
 function renderCards(){
@@ -712,9 +727,6 @@ function openEditor(id){
   }
   PAGE='edit';renderEditor();
 }
-var TAGS=['hands-behind','hands-overhead','kneeling','standing','face-down','bent','cannot-see','timed','alone','watched','talking','silent','slow','fast','held','visible','asking','counting','risk','hidden','aftercare','hard-end','quiet-end'];
-function setKink(id){DRAFT.kink=id;renderEditor()}
-function toggleTag(t){DRAFT.tags=DRAFT.tags||[];var i=DRAFT.tags.indexOf(t);if(i>=0)DRAFT.tags.splice(i,1);else DRAFT.tags.push(t);renderEditor()}
 var TAGS=[
  ['hands-behind','hands tied behind'],['hands-overhead','hands above the head'],['kneeling','on their knees'],
  ['standing','standing up'],['face-down','face down'],['bent','bent over something'],['cannot-see','cannot see'],

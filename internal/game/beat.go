@@ -2,7 +2,6 @@ package game
 
 import (
 	"math/rand"
-	"strings"
 	"time"
 
 	"crave/internal/cards"
@@ -88,21 +87,16 @@ func (s *State) BeatOptions() BeatOptions {
 	for i := 0; i < 3 && len(open) > 0; i++ {
 		id := open[r.Intn(len(open))]
 		if t, ok := cards.TypeByID(id); ok {
-			out.Kinds = append(out.Kinds, Opt{ID: t.ID, Title: t.Title, Line: t.Line})
+			out.Kinds = append(out.Kinds, Opt{ID: t.ID, Title: arType(t.ID, t.Title), Line: t.Line})
 		}
 	}
-	vars := varsFor("")
-	for i := 0; i < 3 && len(vars) > 0; i++ {
-		v := vars[r.Intn(len(vars))]
-		if len(v.Opts) == 0 {
-			continue
-		}
-		o := v.Opts[r.Intn(len(v.Opts))]
-		out.Scenes = append(out.Scenes, Opt{ID: o.ID, Title: o.Title, Line: v.Title})
+	fam := cards.SceneFamilies[r.Intn(len(cards.SceneFamilies))]
+	for _, ph := range fam {
+		out.Scenes = append(out.Scenes, Opt{ID: ph, Title: ph})
 	}
 	for i := 0; i < 3 && len(Themes) > 0; i++ {
 		th := Themes[r.Intn(len(Themes))]
-		out.Places = append(out.Places, Opt{ID: th.ID, Title: th.Title})
+		out.Places = append(out.Places, Opt{ID: th.ID, Title: arTheme(th.ID, th.Title)})
 	}
 	return out
 }
@@ -133,22 +127,19 @@ func (s *State) DealBeat(kindID, sceneID, placeID string) {
 	if !found {
 		th = Themes[r.Intn(len(Themes))]
 	}
-	// scene phrase
+	// scene phrase: the picker sends the phrase itself, and chance picks one
 	scene := sceneID
+	if v, ok := cards.SceneAr[scene]; ok {
+		scene = v
+	}
 	if scene == "" {
-		vars := varsFor(kind.ID)
-		var opts []VarOpt
-		for _, v := range vars {
-			opts = append(opts, v.Opts...)
-		}
-		if len(opts) > 0 {
-			scene = opts[r.Intn(len(opts))].Title
-		}
+		fam := cards.SceneFamilies[r.Intn(len(cards.SceneFamilies))]
+		scene = fam[r.Intn(len(fam))]
 	}
 
 	// the card itself: from their own words first, then the library, at the
 	// band the rung allows
-	text, id := s.pickBeatText(kind.ID, lv, r)
+	text, title, id := s.pickBeatText(kind.ID, lv, r)
 	actor := s.Leader
 	if actor != "host" && actor != "guest" {
 		actor = "host"
@@ -158,90 +149,115 @@ func (s *State) DealBeat(kindID, sceneID, placeID string) {
 		target = "host"
 	}
 	b := &Beat{
-		Kind: kind.ID, KindT: kind.Title,
-		Scene: scene, Place: th.ID, PlaceT: th.Title,
+		Kind: kind.ID, KindT: arType(kind.ID, kind.Title),
+		Scene: scene, Place: th.ID, PlaceT: arTheme(th.ID, th.Title),
 		Actor: actor, Target: target,
 		Level: lv, Rung: s.Rung, Card: id,
 		Random: []bool{kindID == "", sceneID == "", placeID == ""},
 	}
-	b.Title = beatTitle(b)
+	b.Title = title
+	if b.Title == "" {
+		b.Title = beatTitle(b)
+	}
 	b.Line = text
-	b.Text = beatDetail(b, text, s.Names)
+	b.Text = text
 	s.BeatCard = b
 	s.Phase = PhReveal
 	s.Pick = nil
 }
 
 func beatTitle(b *Beat) string {
-	place := b.PlaceT
-	if place == "" {
-		place = "somewhere"
+	// الفallback بس: الكارت بييجي بعنوانه من المكتبة.
+	if b.KindT != "" {
+		return b.KindT
 	}
-	return b.KindT + ", " + strings.ToLower(place)
+	return "كارت"
 }
 
-func beatDetail(b *Beat, text string, names map[string]string) string {
-	who := names[b.Actor]
-	if who == "" {
-		who = "One of you"
-	}
-	to := names[b.Target]
-	if to == "" {
-		to = "the other"
-	}
-	parts := []string{text}
-	parts = append(parts, "In "+strings.ToLower(b.PlaceT)+".")
-	if b.Scene != "" {
-		parts = append(parts, b.Scene+".")
-	}
-	parts = append(parts, who+" to "+to+".")
-	return strings.Join(parts, " ")
-}
-
-// pickBeatText: their own cards first, then the library, at this band.
-func (s *State) pickBeatText(kind string, level int, r *rand.Rand) (string, string) {
+// pickBeatText: كروتهم الأول، وبعدين المكتبة العربية في نفس الدرجة.
+func (s *State) pickBeatText(kind string, level int, r *rand.Rand) (string, string, string) {
 	used := map[string]bool{}
 	for _, id := range s.UsedCards {
 		used[id] = true
 	}
+	// كروتهم اللي بيكتبوها بنفسهم، لو من نفس النوع
 	var mine []cards.Card
 	for _, c := range s.Cards {
-		if c.By == "cat" || c.Shared {
-			mine = append(mine, c)
+		if c.By == "cat" || !c.Shared {
+			continue
 		}
+		if c.Kink != "" && c.Kink != kind {
+			continue
+		}
+		if used[c.ID] {
+			continue
+		}
+		mine = append(mine, c)
 	}
 	if len(mine) > 0 {
 		c := mine[r.Intn(len(mine))]
-		return c.Text, c.ID
+		s.UsedCards = append(s.UsedCards, c.ID)
+		return c.Text, TitleOf(c.Text), c.ID
 	}
-	var pool []cards.Card
-	for _, it := range cards.Catalogue {
-		if it.Kink != kind || used["cc-"+it.ID] {
-			continue
+	pool := cards.ArFor(kind, level)
+	var fresh []cards.ARCard
+	for _, c := range pool {
+		if !used["ar-"+kind+"-"+c.Title] {
+			fresh = append(fresh, c)
 		}
-		if it.Level != level {
-			continue
-		}
-		pool = append(pool, cards.Card{ID: "cc-" + it.ID, Text: it.Text})
 	}
-	if len(pool) == 0 {
-		for _, it := range cards.Catalogue {
-			if it.Kink == kind && !used["cc-"+it.ID] {
-				pool = append(pool, cards.Card{ID: "cc-" + it.ID, Text: it.Text})
+	if len(fresh) == 0 {
+		fresh = pool
+	}
+	if len(fresh) == 0 {
+		// نفس النوع في أي درجة
+		for _, c := range cards.Arabic {
+			if c.Kind == kind && !used["ar-"+kind+"-"+c.Title] {
+				fresh = append(fresh, c)
 			}
 		}
 	}
-	if len(pool) > 0 {
-		c := pool[r.Intn(len(pool))]
-		s.UsedCards = append(s.UsedCards, c.ID)
-		return c.Text, c.ID
+	if len(fresh) > 0 {
+		c := fresh[r.Intn(len(fresh))]
+		id := "ar-" + kind + "-" + c.Title
+		s.UsedCards = append(s.UsedCards, id)
+		return c.Text, c.Title, id
 	}
-	for _, q := range cards.Questions {
-		if q.Kink == kind {
-			return q.Text, "qq-" + q.ID
-		}
+	return "قول حاجة واحدة عايزها الليلة، بصوت مسموع.", "", "fallback"
+}
+
+func arType(id, fallback string) string {
+	if v, ok := cards.TypeAr[id]; ok {
+		return v
 	}
-	return "Say one thing you want tonight, out loud.", "fallback"
+	return fallback
+}
+
+func arTheme(id, fallback string) string {
+	if v, ok := cards.ThemeAr[id]; ok {
+		return v
+	}
+	return fallback
+}
+
+func arScene(id, fallback string) string {
+	if v, ok := cards.SceneAr[id]; ok {
+		return v
+	}
+	return fallback
+}
+
+var sceneVarAr = map[string]string{
+	"hands": "الإيدين", "body": "الجسم", "sight": "النظر", "time": "الوقت",
+	"alone": "لوحده ولا لأ", "does": "بيعمل إيه", "ends": "النهاية", "count": "العد",
+	"after": "بعدها", "tempo": "السرعة", "where": "قريب ولا بعيد", "end": "النهاية",
+}
+
+func arSceneVar(id, fallback string) string {
+	if v, ok := sceneVarAr[id]; ok {
+		return v
+	}
+	return fallback
 }
 
 // BeatVerdict closes the turn. Done raises the ladder. Skipping costs: the next

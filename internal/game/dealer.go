@@ -77,7 +77,6 @@ var sceneVars = map[string][]SceneVar{
 
 var genericVars = []SceneVar{
 	{"tempo", "The tempo", []VarOpt{{"slow", "slow", []string{"slow"}}, {"steady", "steady", []string{"steady"}}, {"fast", "no patience", []string{"fast"}}}},
-	{"where", "Where you are", []VarOpt{{"close", "close, breathing", []string{"close"}}, {"apart", "apart, looking", []string{"apart"}}, {"held", "held, not moving", []string{"held"}}}},
 	{"end", "How it ends", []VarOpt{{"quiet", "quietly", []string{"quiet-end"}}, {"hard", "hard", []string{"hard-end"}}, {"open", "left hanging", []string{"open-end"}}}},
 }
 

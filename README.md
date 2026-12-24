@@ -19,14 +19,24 @@ server of ours, no telemetry.
 
 1. **Who leads.** One of them takes the night, or the dice decide. Nobody sees the
    other's answer until it is settled.
-2. **The dealer builds a night** before the first card: a play type, a scene made of
-   variables, a place, and a pacing. All four are drawn, not chosen. This is the part
-   described below.
-3. **Cards come one at a time.** The leader reads the card and decides. The other one
-   gets a card of their own next. Two buttons: we did it, or we passed.
-4. **It stops when they stop it.** Nothing ends the night for them, and the state is
-   saved after every action, so closing the app and opening it again puts them back on
-   the same card.
+2. **The picker builds the card.** Three rows: the kind of card, the scene, the place.
+   Each row is a choice, and any row left on `Chance` is picked for them. The card is
+   one beat, not four unrelated draws: who, does what, to whom, where.
+3. **The card turns in two stages.** The title first, then the whole thing when it is
+   opened. The title is the promise, and it is the same title after the card opens.
+4. **The night is a ladder.** Card 1 is gentle. The rung sets the band (1-4 gentle,
+   5-8 middle, 9+ hard) and chance only moves the card inside the band. Every card
+   raises the rung by one.
+5. **Skipping costs.** A skipped card raises the rung and adds a band to the next
+   card, so passing does not get anyone out of it.
+6. **Both of you get something.** The turn passes to the other one after every card.
+7. **It stops when they stop it.** Nothing ends the night for them, and the state is
+   saved after every action, so closing the app and opening it again puts them back
+   on the same card.
+
+The card text is Egyptian Arabic, written by hand in `internal/cards/ar.go`: three
+cards for every kind at every band, no place names inside the text (the place is shown
+next to the card instead), and a title that is a hook rather than a label.
 
 ---
 

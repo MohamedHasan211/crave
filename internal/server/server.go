@@ -68,7 +68,8 @@ func NewApp(logPath string) *App {
 			a.State.Cards = deck.Cards
 		}
 		// الاستكمال: لو كانوا في نص الليلة، البرنامج بيفتح على نفس الكارت.
-		if deck.Shape != "" && (deck.Phase == game.PhCard || deck.Phase == game.PhSecret || deck.Phase == game.PhThread) {
+		if deck.Phase == game.PhTurn || deck.Phase == game.PhReveal || deck.Phase == game.PhOpen ||
+			(deck.Shape != "" && (deck.Phase == game.PhCard || deck.Phase == game.PhSecret || deck.Phase == game.PhThread)) {
 			a.State = &deck
 			a.Mode, a.Role = "local", "host"
 			resume = true
