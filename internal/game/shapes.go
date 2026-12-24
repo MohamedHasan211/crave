@@ -92,7 +92,12 @@ func (s *State) allowed(c cards.Card) bool {
 	if !s.kinkOK(c) {
 		return false
 	}
-	if !s.typeAllows(c) || !s.subAllows(c) {
+	// A card that carries a kink has already been checked against the night's
+	// types. The word-list test is only for cards with no kink of their own.
+	if c.Kink == "" && !s.typeAllows(c) {
+		return false
+	}
+	if !s.subAllows(c) {
 		return false
 	}
 	if s.Off != nil {

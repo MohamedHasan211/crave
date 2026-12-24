@@ -135,7 +135,7 @@ function api(p,b){return fetch(p,{method:b?'POST':'GET',headers:{'Content-Type':
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var TYPE={q:'Question',c:'Choice',a:'Act'},
     LVQ=['Light','Personal','Raw'], LVC=['Mild','Bold','Explicit'], LVA=['A touch or a word','A clear order, real touch','The sex itself'],
-    LV=LVQ, LVS=['Light','Bold','Explicit'], CHAP=['Warm-up','Build','Peak','Cool down','After'];
+    LV=LVQ, LVS=['Light','Bold','Explicit'];
 function st(){return (S&&S.state)||{}}
 function nameOf(p){var n=(st().names||{})[p];return n||(p==='host'?'Him':'Her')}
 function isMaster(){if(!S)return false;var s=st();if(S.mode==='local')return s.master===VIEWAS&&s.rolled;return s.master===S.role&&s.rolled}
@@ -211,10 +211,24 @@ function fitPage(){
   var need=w.scrollHeight, have=w.clientHeight;
   w.classList.remove('center');
   if(need>have&&need>0){var sc=Math.max(0.62,have/need);w.style.transform='scale('+sc+')';return}
+  shrinkCardText();
   if(S&&S.mode){
     var kids=w.children, wt=w.getBoundingClientRect().top, bottom=0;
     for(var i=0;i<kids.length;i++){var r=kids[i].getBoundingClientRect();if(r.bottom-wt>bottom)bottom=r.bottom-wt}
     if(bottom<have-40)w.classList.add('center');
+  }
+}
+// The card is the one place where text length is out of our hands: they write it.
+// So the type shrinks until the whole sentence is on the page. It never clips.
+function shrinkCardText(){
+  var p=document.querySelector('.card p[dir=auto]');if(!p)return;
+  p.style.fontSize='';
+  var fs=parseFloat(getComputedStyle(p).fontSize)||26;
+  var guard=0;
+  while(p.scrollHeight>p.clientHeight+2&&fs>13&&guard<24){fs-=1;p.style.fontSize=fs+'px';guard++}
+  var box=document.querySelector('.card');
+  if(box&&box.scrollHeight>box.clientHeight+2&&fs>13){
+    while(box.scrollHeight>box.clientHeight+2&&fs>13&&guard<48){fs-=1;p.style.fontSize=fs+'px';guard++}
   }
 }
 window.addEventListener('resize',function(){setTimeout(fitPage,30)});
@@ -469,6 +483,31 @@ function goCards(){PAGE='cards';render()}
 function goPhotos(){PAGE='photos';render()}
 function goHow(){PAGE='how';render()}
 function goMenu(){PAGE='menu';render()}
+function goPhotos(){PAGE='photos';render()}
+function renderPhotos(){
+  var ps=(S&&S.photos)||[], h='<h1 style="font-size:30px">Photos</h1>'+
+    '<p class="small" style="max-width:620px">Yours, kept on this device and encrypted. Nothing here leaves it.</p>';
+  if(ps.length){
+    h+='<div class="grid2">'+ps.map(function(p){
+      return '<div class="li" style="flex-direction:column;align-items:stretch;gap:8px">'+
+        '<img src="/photo/'+esc(p.id)+'" alt="" style="width:100%;border-radius:10px;display:block">'+
+        '<div style="display:flex;align-items:center;gap:8px"><span class="m" style="flex:1">'+esc(p.name||'')+'</span>'+
+        '<button class="chip" onclick="delPhoto(\''+esc(p.id)+'\')">Remove</button></div></div>';
+    }).join('')+'</div>';
+  } else {
+    h+='<p class="small">Nothing here yet.</p>';
+  }
+  h+='<div class="row"><div class="bcol"><label class="btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Add a photo<input type="file" accept="image/*" style="display:none" onchange="addPhoto(this)"></label><span class="cap">From this device.</span></div></div>'+
+     '<div class="links"><a href="#" onclick="back();return false">Back</a></div>';
+  el('wrap').innerHTML=h;
+}
+function addPhoto(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){var d=String(r.result||'').split(',')[1]||'';api('/api/photo',{name:f.name,data:d}).then(function(res){toast(res&&res.ok?'Added':'Could not add that');refresh()})};
+  r.readAsDataURL(f);
+}
+function delPhoto(id){api('/api/photo/del',{id:id}).then(function(){refresh()})}
 function renderMenu(){
   var inGame=!!(S&&S.mode), h='<h1 style="font-size:30px">Menu</h1><div class="mlist">';
   if(inGame)h+=mrow('Back to the night','Return to where you were','closeMenu()');
@@ -514,7 +553,7 @@ function renderCast(){
     '<div class="row"><button class="btn" onclick="back()">Back</button></div>';
   setTimeout(function(){el('wrap').scrollTop=0},0);
 }
-var CATG='', CATP=0, CATN=7;
+var CATG='', CATP=0, CATN=6;
 function goCat(g){CATG=(typeof g==='string'?g:'');CATP=0;PAGE='cat';render()}
 function catPage(d){var n=catPages();CATP=Math.min(Math.max(0,CATP+d),Math.max(0,n-1));render()}
 function catItems(){
